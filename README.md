@@ -1,4 +1,4 @@
-﻿# Craftsman Journal
+﻿# TechNova
 
 A runnable Laravel 13 learning application for the English-only Craftsman Hub course. The course website is a separate React application; this directory is the Laravel project taught in Lessons 1–14.
 
