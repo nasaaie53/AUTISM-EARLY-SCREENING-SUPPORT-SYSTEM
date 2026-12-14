@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\ScreeningController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LabFormController;
 use App\Http\Controllers\LabNoteController;
@@ -27,7 +27,12 @@ Route::put('/reporting/ngo/comments/{reportComment}', [ReportingController::clas
 Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'destroyComment'])->name('reporting.comments.destroy');
 
 // Other 6 Modules (Navigation Buttons & Empty Placeholders)
-Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
+// Autism Screening Module (M-CHAT-R Assessment & Reports)
+Route::get('/screening', [ScreeningController::class, 'index'])->name('screening.index');
+Route::get('/screening/create', [ScreeningController::class, 'create'])->name('screening.create');
+Route::post('/screening', [ScreeningController::class, 'store'])->name('screening.store');
+Route::get('/screening/{screening}', [ScreeningController::class, 'show'])->name('screening.show');
+Route::delete('/screening/{screening}', [ScreeningController::class, 'destroy'])->name('screening.destroy');
 Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
 Route::get('/profile-management', [ReportingController::class, 'placeholder'])->defaults('module', 'profile')->name('profile.index');
 Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
