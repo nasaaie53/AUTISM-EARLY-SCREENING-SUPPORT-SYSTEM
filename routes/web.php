@@ -6,6 +6,7 @@ use App\Http\Controllers\LabNoteController;
 use App\Http\Controllers\LabPageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\CommunityGroupController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -32,7 +33,13 @@ Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])-
 Route::get('/profile-management', [ReportingController::class, 'placeholder'])->defaults('module', 'profile')->name('profile.index');
 Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
 Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
-Route::get('/community-group', [ReportingController::class, 'placeholder'])->defaults('module', 'community')->name('community.index');
+Route::get('/community-group', [CommunityGroupController::class, 'index'])->name('community.index');
+Route::get('/community-group/{groupID}', [CommunityGroupController::class, 'show'])->whereNumber('groupID')->name('community.show');
+Route::post('/community-group/{groupID}/join', [CommunityGroupController::class, 'join'])->whereNumber('groupID')->name('community.join');
+Route::delete('/community-group/{groupID}/leave', [CommunityGroupController::class, 'leave'])->whereNumber('groupID')->name('community.leave');
+Route::post('/community-group/{groupID}/messages', [CommunityGroupController::class, 'storeMessage'])->whereNumber('groupID')->name('community.message.store');
+Route::put('/community-group/messages/{messageID}', [CommunityGroupController::class, 'updateMessage'])->whereNumber('messageID')->name('community.message.update');
+Route::delete('/community-group/messages/{messageID}', [CommunityGroupController::class, 'destroyMessage'])->whereNumber('messageID')->name('community.message.destroy');
 
 // Existing Auth Routes
 Route::middleware('guest')->group(function () {
