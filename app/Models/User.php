@@ -12,7 +12,19 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'user_role',
+    'phone',
+    'city',
+    'relationship',
+    'ngo_name',
+    'registration_no',
+    'address',
+    'services_description',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -24,11 +36,26 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Post::class);
     }
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    public function childProfiles(): HasMany
+    {
+        return $this->hasMany(ChildProfile::class);
+    }
+
+    public function isParent(): bool
+    {
+        return ($this->user_role ?? 'parent') === 'parent';
+    }
+
+    public function isNgo(): bool
+    {
+        return $this->user_role === 'ngo';
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return $this->isNgo() ? 'NGO Organization' : 'Parent / Caregiver';
+    }
+
     protected function casts(): array
     {
         return [

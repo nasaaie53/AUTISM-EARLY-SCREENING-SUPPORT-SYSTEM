@@ -5,36 +5,20 @@ use App\Http\Controllers\LabFormController;
 use App\Http\Controllers\LabNoteController;
 use App\Http\Controllers\LabPageController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportingController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root URL directly to Reporting & Analytics
-Route::redirect('/', '/reporting/parent');
+// Redirect root URL directly to login and register page (or Profile Management if signed in)
+Route::get('/', function () {
+    return auth()->check()
+        ? redirect()->route('profile.index')
+        : redirect()->route('auth.login');
+})->name('home');
 
-// Primary Module: Reporting & Analytics (Parent & NGO Interfaces + CRUD Comments)
-Route::get('/reporting', [ReportingController::class, 'index'])->name('reporting.index');
-Route::get('/reporting/parent', [ReportingController::class, 'parentDashboard'])->name('reporting.parent');
-Route::get('/reporting/ngo', [ReportingController::class, 'ngoDashboard'])->name('reporting.ngo');
-Route::get('/reporting/ngo/export-report', [ReportingController::class, 'exportReport'])->name('reporting.ngo.export');
-Route::get('/reporting/ngo/export-csv', [ReportingController::class, 'exportCsv'])->name('reporting.ngo.csv');
-Route::get('/reporting/export', [ReportingController::class, 'exportCsv'])->name('reporting.export');
-
-// NGO Export Report Comment CRUD Routes
-Route::post('/reporting/ngo/comments', [ReportingController::class, 'storeComment'])->name('reporting.comments.store');
-Route::put('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'updateComment'])->name('reporting.comments.update');
-Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'destroyComment'])->name('reporting.comments.destroy');
-
-// Other 6 Modules (Navigation Buttons & Empty Placeholders)
-Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
-Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
-Route::get('/profile-management', [ReportingController::class, 'placeholder'])->defaults('module', 'profile')->name('profile.index');
-Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
-Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
-Route::get('/community-group', [ReportingController::class, 'placeholder'])->defaults('module', 'community')->name('community.index');
-
-// Existing Auth Routes
+// Guest-Only Auth Routes (Log In, Sign Up, Password Reset)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'login'])->name('auth.login');
     Route::post('/login', [AuthController::class, 'authenticate'])->middleware('throttle:login')->name('auth.authenticate');
@@ -46,13 +30,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'updatePassword'])->middleware('throttle:5,1')->name('password.update');
 });
 
+// Protected Application Routes — Users MUST Log In Before Accessing Any Module
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+    // Email Verification
     Route::get('/email/verify', fn () => view('auth.verify'))->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
 
-        return to_route('reporting.index')->with('status', 'Your email address is verified.');
+        return to_route('profile.index')->with('status', 'Your email address is verified.');
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
     Route::post('/email/verification-notification', function (Request $request) {
         $request->user()->sendEmailVerificationNotification();
@@ -60,11 +47,41 @@ Route::middleware('auth')->group(function () {
         return back()->with('status', 'Verification link sent.');
     })->middleware('throttle:6,1')->name('verification.send');
 
-    Route::get('/posts/{post}/attachment', [PostController::class, 'attachment'])->name('posts.attachment');
-    Route::resource('posts', PostController::class)->except(['index', 'show']);
-});
+    // Module 4: User Profile Management (Parent & NGO Profile + Child CRUD)
+    Route::get('/profile-management', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile-management/account', [ProfileController::class, 'updateAccount'])->name('profile.account.update');
+    Route::delete('/profile-management/account', [ProfileController::class, 'destroyAccount'])->name('profile.account.destroy');
 
-Route::resource('posts', PostController::class)->only(['index', 'show']);
+    Route::post('/profile-management/children', [ProfileController::class, 'storeChild'])->name('profile.children.store');
+    Route::get('/profile-management/children/{childProfile}/edit', [ProfileController::class, 'editChild'])->name('profile.children.edit');
+    Route::put('/profile-management/children/{childProfile}', [ProfileController::class, 'updateChild'])->name('profile.children.update');
+    Route::patch('/profile-management/children/{childProfile}/primary', [ProfileController::class, 'setPrimary'])->name('profile.children.primary');
+    Route::delete('/profile-management/children/{childProfile}', [ProfileController::class, 'destroyChild'])->name('profile.children.destroy');
+
+    // Primary Module: Reporting & Analytics (Parent & NGO Interfaces + CRUD Comments)
+    Route::get('/reporting', [ReportingController::class, 'index'])->name('reporting.index');
+    Route::get('/reporting/parent', [ReportingController::class, 'parentDashboard'])->name('reporting.parent');
+    Route::get('/reporting/ngo', [ReportingController::class, 'ngoDashboard'])->name('reporting.ngo');
+    Route::get('/reporting/ngo/export-report', [ReportingController::class, 'exportReport'])->name('reporting.ngo.export');
+    Route::get('/reporting/ngo/export-csv', [ReportingController::class, 'exportCsv'])->name('reporting.ngo.csv');
+    Route::get('/reporting/export', [ReportingController::class, 'exportCsv'])->name('reporting.export');
+
+    // NGO Export Report Comment CRUD Routes
+    Route::post('/reporting/ngo/comments', [ReportingController::class, 'storeComment'])->name('reporting.comments.store');
+    Route::put('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'updateComment'])->name('reporting.comments.update');
+    Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'destroyComment'])->name('reporting.comments.destroy');
+
+    // Other Modules
+    Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
+    Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
+    Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
+    Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
+    Route::get('/community-group', [ReportingController::class, 'placeholder'])->defaults('module', 'community')->name('community.index');
+
+    // Posts Resource
+    Route::get('/posts/{post}/attachment', [PostController::class, 'attachment'])->name('posts.attachment');
+    Route::resource('posts', PostController::class);
+});
 
 // Existing Lab Routes
 Route::get('/lab/hello/{name?}', function (string $name = 'Artisan') {
