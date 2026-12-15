@@ -40,14 +40,14 @@ class SpecialEducationCentreController extends Controller
 
     public function create()
 {
-    abort_unless(auth()->check() && auth()->user()->is_admin, 403);
+    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
     return view('centres.create');
 }
 
 public function store(Request $request)
 {
-    abort_unless(auth()->check() && auth()->user()->is_admin, 403);
+    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
     $validated = $request->validate([
         'centreName' => 'required|string|max:255',
@@ -68,7 +68,7 @@ public function store(Request $request)
 
 public function edit($centreID)
 {
-    abort_unless(auth()->check() && auth()->user()->is_admin, 403);
+    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
     $centre = SpecialEducationCentre::findOrFail($centreID);
 
@@ -79,7 +79,7 @@ public function edit($centreID)
 
 public function update(Request $request, $centreID)
 {
-    abort_unless(auth()->check() && auth()->user()->is_admin, 403);
+    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
     $centre = SpecialEducationCentre::findOrFail($centreID);
 
@@ -102,7 +102,7 @@ public function update(Request $request, $centreID)
 
 public function destroy($centreID)
 {
-    abort_unless(auth()->check() && auth()->user()->is_admin, 403);
+    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
     $centre = SpecialEducationCentre::findOrFail($centreID);
 
