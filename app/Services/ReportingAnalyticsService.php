@@ -10,7 +10,7 @@ class ReportingAnalyticsService
      */
     public function getParentDashboardData(?string $period = '6m', ?string $childCodeOrName = 'RPT-2026-001'): array
     {
-        $period = in_array($period, ['1m', '3m', '6m', '1y'], true) ?$period : '6m';
+        $period = in_array($period, ['1m', '3m', '6m', '1y'], true) ? $period : '6m';
 
         $childRecord = $this->resolveChildRecord($childCodeOrName);
 
@@ -21,8 +21,8 @@ class ReportingAnalyticsService
             default => ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         };
 
-        $behaviorTrendValues =$this->buildSeriesForPeriod($childRecord['behavior_series'],$period);
-        $screeningTrendValues =$this->buildSeriesForPeriod($childRecord['screening_series'],$period);
+        $behaviorTrendValues = $this->buildSeriesForPeriod($childRecord['behavior_series'], $period);
+        $screeningTrendValues = $this->buildSeriesForPeriod($childRecord['screening_series'], $period);
 
         $kpis = [
             [
@@ -99,7 +99,8 @@ class ReportingAnalyticsService
      */
     public function getNgoDashboardData(?string $period = '6m', ?string $risk = 'all', ?string $search = null): array
     {
-        $period = in_array($period, ['1m', '3m', '6m', '1y'], true) ? $period : '6m';$risk = in_array($risk, ['all', 'low', 'moderate', 'high'], true) ?$risk : 'all';
+        $period = in_array($period, ['1m', '3m', '6m', '1y'], true) ? $period : '6m';
+        $risk = in_array($risk, ['all', 'low', 'moderate', 'high'], true) ? $risk : 'all';
 
         $multiplier = match ($period) {
             '1m' => 0.25,
@@ -111,9 +112,9 @@ class ReportingAnalyticsService
         $lowRiskCount = (int) round(76 * $multiplier);
         $moderateRiskCount = (int) round(52 * $multiplier);
         $highRiskCount = (int) max(5, round(20 * $multiplier));
-        $totalChildren =$lowRiskCount + $moderateRiskCount +$highRiskCount;
+        $totalChildren = $lowRiskCount + $moderateRiskCount + $highRiskCount;
         $screeningsConducted = (int) round(184 * $multiplier);
-        $atRiskCases =$highRiskCount;
+        $atRiskCases = $highRiskCount;
 
         // 3 Kad Atas Baharu dengan mesej "from last month"
         $kpis = [
@@ -164,23 +165,25 @@ class ReportingAnalyticsService
             ],
             'riskOverview' => [
                 'labels' => ['Low Risk', 'Moderate Risk', 'High Risk'],
-                'values' => [$lowRiskCount, $moderateRiskCount,$highRiskCount],
+                'values' => [$lowRiskCount, $moderateRiskCount, $highRiskCount],
             ],
         ];
 
         // Data Peta Malaysia — Alert Merah untuk Negeri dengan Kes High-Risk & Peratusan
         $malaysiaHighRiskMap = $this->getMalaysiaHighRiskData($highRiskCount);
 
-        $allReports =$this->getSampleReports();
+        $allReports = $this->getSampleReports();
 
-        $filteredReports = array_values(array_filter($allReports, function (array$row) use ($risk,$search) {
-            if ($risk !== 'all' && $row['risk_key'] !==$risk) {
+        $filteredReports = array_values(array_filter($allReports, function (array $row) use ($risk, $search) {
+            if ($risk !== 'all' && $row['risk_key'] !== $risk) {
                 return false;
             }
 
-            if ($search !== null && trim($search) !== '') {$needle = mb_strtolower(trim($search));$haystack = mb_strtolower($row['code'].' '.$row['child_name'].' '.$row['risk_level'].' '.$row['state']);
+            if ($search !== null && trim($search) !== '') {
+                $needle = mb_strtolower(trim($search));
+                $haystack = mb_strtolower($row['code'].' '.$row['child_name'].' '.$row['risk_level'].' '.$row['state']);
 
-                return str_contains($haystack,$needle);
+                return str_contains($haystack, $needle);
             }
 
             return true;
@@ -189,7 +192,7 @@ class ReportingAnalyticsService
         // Jika NGO cari nama budak (dan wujud padanan), sediakan paparan anak selaras dengan Parent Interface
         $selectedChildDashboard = null;
         if ($search !== null && trim($search) !== '' && count($filteredReports) > 0) {
-            $selectedChildDashboard =$this->getParentDashboardData($period,$filteredReports[0]['code']);
+            $selectedChildDashboard = $this->getParentDashboardData($period, $filteredReports[0]['code']);
         }
 
         return [
@@ -242,4 +245,337 @@ class ReportingAnalyticsService
             ],
             [
                 'state' => 'Sarawak',
-                'short' => '
+                'short' => 'Sarawak',
+                'share' => 0.15,
+                'x' => 620, 'y' => 223,
+                'box_x' => 462, 'box_y' => 138,
+                'line_x' => 586, 'line_y' => 155,
+                'severity' => 'Elevated Alert',
+            ],
+            [
+                'state' => 'Penang',
+                'short' => 'Penang',
+                'share' => 0.10,
+                'x' => 157, 'y' => 96,
+                'box_x' => 10, 'box_y' => 68,
+                'line_x' => 134, 'line_y' => 85,
+                'severity' => 'Alert',
+            ],
+        ];
+
+        $regions = [];
+        $allocated = 0;
+
+        foreach ($weights as $index => $item) {
+            $isLast = $index === count($weights) - 1;
+            $cases = $isLast
+                ? max(1, $totalHighRisk - $allocated)
+                : max(1, (int) round($totalHighRisk * $item['share']));
+            $allocated += $cases;
+
+            $percentage = $totalHighRisk > 0 ? round(($cases / $totalHighRisk) * 100, 1) : 0;
+
+            $regions[] = [
+                'state' => $item['state'],
+                'short' => $item['short'],
+                'cases' => $cases,
+                'percentage' => $percentage,
+                'x' => $item['x'],
+                'y' => $item['y'],
+                'box_x' => $item['box_x'],
+                'box_y' => $item['box_y'],
+                'line_x' => $item['line_x'],
+                'line_y' => $item['line_y'],
+                'severity' => $item['severity'],
+            ];
+        }
+
+        return [
+            'totalHighRisk' => $totalHighRisk,
+            'regions' => $regions,
+        ];
+    }
+
+    public function getSampleReports(): array
+    {
+        return [
+            [
+                'code' => 'RPT-2026-001',
+                'child_id' => 'CHD-2026-014',
+                'child_name' => 'Aiman Hakim',
+                'age' => '6 yrs',
+                'age_full' => '6 years old',
+                'state' => 'Johor',
+                'status' => 'Active Monitoring',
+                'risk_level' => 'Low Risk',
+                'risk_key' => 'low',
+                'risk_type' => 'success',
+                'date' => '2026-12-10',
+                'date_display' => '10 Dec 2026',
+                'latest_screening_note' => 'M-CHAT screening completed with positive indicators',
+                'progress_label' => 'Improving',
+                'progress_change' => '+6.0% Trend',
+                'progress_badge_type' => 'success',
+                'progress_subtext' => 'Consistent positive improvement across recorded logs',
+                'next_screening_date' => '10 Mar 2027',
+                'next_screening_badge' => 'In 3 Months',
+                'next_screening_note' => 'Recommended quarterly follow-up screening',
+                'behavior_series' => [74, 76, 78, 80, 82, 84],
+                'screening_series' => [70, 73, 75, 78, 81, 85],
+                'risk_history' => [7, 2, 1],
+                'default_comment' => 'Report reviewed. Child shows steady progress.',
+                'activities' => [
+                    [
+                        'type' => 'Completed Screening',
+                        'badge_type' => 'success',
+                        'title' => 'Quarterly M-CHAT Screening Completed',
+                        'description' => 'Screening result recorded as Low Risk with improved communication response.',
+                        'date' => '10 Dec 2026, 10:30 AM',
+                    ],
+                    [
+                        'type' => 'Behavior Record',
+                        'badge_type' => 'info',
+                        'title' => 'New Behavior Observation Logged',
+                        'description' => 'Responded calmly during group transitions using visual schedule cues.',
+                        'date' => '06 Dec 2026, 04:15 PM',
+                    ],
+                    [
+                        'type' => 'Viewed Report',
+                        'badge_type' => 'secondary',
+                        'title' => 'Monthly Progress Report Viewed',
+                        'description' => 'Reviewed November behavioral progress summary (RPT-2026-001).',
+                        'date' => '02 Dec 2026, 08:45 PM',
+                    ],
+                ],
+            ],
+            [
+                'code' => 'RPT-2026-002',
+                'child_id' => 'CHD-2026-021',
+                'child_name' => 'Daniel Tan',
+                'age' => '5 yrs',
+                'age_full' => '5 years old',
+                'state' => 'Selangor & KL',
+                'status' => 'Priority Follow-up',
+                'risk_level' => 'High Risk',
+                'risk_key' => 'high',
+                'risk_type' => 'danger',
+                'date' => '2026-12-09',
+                'date_display' => '09 Dec 2026',
+                'latest_screening_note' => 'Elevated social & sensory markers; specialist referral advised',
+                'progress_label' => 'Needs Attention',
+                'progress_change' => '-4.2% Trend',
+                'progress_badge_type' => 'danger',
+                'progress_subtext' => 'Increased auditory distress noted over recent weeks',
+                'next_screening_date' => '09 Jan 2027',
+                'next_screening_badge' => 'In 1 Month',
+                'next_screening_note' => 'Priority monthly re-screening scheduled by NGO',
+                'behavior_series' => [61, 59, 57, 56, 54, 52],
+                'screening_series' => [58, 56, 55, 53, 50, 48],
+                'risk_history' => [1, 3, 6],
+                'default_comment' => 'Requires follow-up call with parents this week.',
+                'activities' => [
+                    [
+                        'type' => 'Completed Screening',
+                        'badge_type' => 'danger',
+                        'title' => 'Screening Flagged as High Risk',
+                        'description' => 'M-CHAT screening indicates high sensory sensitivity and limited eye contact.',
+                        'date' => '09 Dec 2026, 11:15 AM',
+                    ],
+                    [
+                        'type' => 'Behavior Record',
+                        'badge_type' => 'warning',
+                        'title' => 'Sensory Overload Episode Recorded',
+                        'description' => 'Experienced distress during loud classroom activity; calmed in quiet room.',
+                        'date' => '05 Dec 2026, 02:40 PM',
+                    ],
+                    [
+                        'type' => 'Viewed Report',
+                        'badge_type' => 'secondary',
+                        'title' => 'NGO Case Review Initiated',
+                        'description' => 'Assigned NGO coordinator reviewed report RPT-2026-002 for parent follow-up.',
+                        'date' => '01 Dec 2026, 09:20 AM',
+                    ],
+                ],
+            ],
+            [
+                'code' => 'RPT-2026-003',
+                'child_id' => 'CHD-2026-028',
+                'child_name' => 'Nurul Iman',
+                'age' => '5 yrs',
+                'age_full' => '5 years old',
+                'state' => 'Sabah',
+                'status' => 'Active Monitoring',
+                'risk_level' => 'Moderate Risk',
+                'risk_key' => 'moderate',
+                'risk_type' => 'warning',
+                'date' => '2026-12-08',
+                'date_display' => '08 Dec 2026',
+                'latest_screening_note' => 'Moderate communication delay; home speech exercises active',
+                'progress_label' => 'Stable',
+                'progress_change' => '+2.1% Trend',
+                'progress_badge_type' => 'warning',
+                'progress_subtext' => 'Steady routine adaptation with mild transition triggers',
+                'next_screening_date' => '08 Feb 2027',
+                'next_screening_badge' => 'In 2 Months',
+                'next_screening_note' => 'Bi-monthly follow-up assessment recommended',
+                'behavior_series' => [65, 66, 67, 68, 69, 70],
+                'screening_series' => [62, 64, 65, 66, 68, 69],
+                'risk_history' => [3, 5, 2],
+                'default_comment' => 'Scheduled for sensory evaluation follow-up.',
+                'activities' => [
+                    [
+                        'type' => 'Completed Screening',
+                        'badge_type' => 'warning',
+                        'title' => 'Follow-up Screening Recorded (Moderate Risk)',
+                        'description' => 'Gradual improvement in responding to name and basic verbal prompts.',
+                        'date' => '08 Dec 2026, 09:45 AM',
+                    ],
+                    [
+                        'type' => 'Behavior Record',
+                        'badge_type' => 'info',
+                        'title' => 'Routine Transition Log Added',
+                        'description' => 'Adapted well to morning routine with picture cue cards.',
+                        'date' => '03 Dec 2026, 05:10 PM',
+                    ],
+                ],
+            ],
+            [
+                'code' => 'RPT-2026-004',
+                'child_id' => 'CHD-2026-033',
+                'child_name' => 'Siti Aisyah',
+                'age' => '4 yrs',
+                'age_full' => '4 years old',
+                'state' => 'Penang',
+                'status' => 'Active Monitoring',
+                'risk_level' => 'Low Risk',
+                'risk_key' => 'low',
+                'risk_type' => 'success',
+                'date' => '2026-12-07',
+                'date_display' => '07 Dec 2026',
+                'latest_screening_note' => 'Age-appropriate social & language screening milestones',
+                'progress_label' => 'Improving',
+                'progress_change' => '+7.5% Trend',
+                'progress_badge_type' => 'success',
+                'progress_subtext' => 'Strong peer engagement and daily communication',
+                'next_screening_date' => '07 Mar 2027',
+                'next_screening_badge' => 'In 3 Months',
+                'next_screening_note' => 'Routine quarterly check-in',
+                'behavior_series' => [76, 79, 81, 83, 86, 88],
+                'screening_series' => [75, 78, 80, 84, 86, 89],
+                'risk_history' => [8, 2, 0],
+                'default_comment' => 'Report reviewed. Next routine screening in 3 months.',
+                'activities' => [
+                    [
+                        'type' => 'Completed Screening',
+                        'badge_type' => 'success',
+                        'title' => 'Routine Screening Passed (Low Risk)',
+                        'description' => 'High engagement during interactive play assessment.',
+                        'date' => '07 Dec 2026, 03:00 PM',
+                    ],
+                ],
+            ],
+            [
+                'code' => 'RPT-2026-005',
+                'child_id' => 'CHD-2026-041',
+                'child_name' => 'Muhammad Rayyan',
+                'age' => '7 yrs',
+                'age_full' => '7 years old',
+                'state' => 'Johor',
+                'status' => 'Priority Follow-up',
+                'risk_level' => 'High Risk',
+                'risk_key' => 'high',
+                'risk_type' => 'danger',
+                'date' => '2026-12-05',
+                'date_display' => '05 Dec 2026',
+                'latest_screening_note' => 'High-priority behavioral & speech intervention required',
+                'progress_label' => 'Needs Attention',
+                'progress_change' => '-3.5% Trend',
+                'progress_badge_type' => 'danger',
+                'progress_subtext' => 'Frequent transition frustration; therapist session advised',
+                'next_screening_date' => '05 Jan 2027',
+                'next_screening_badge' => 'In 1 Month',
+                'next_screening_note' => 'Urgent follow-up screening with specialist',
+                'behavior_series' => [56, 55, 54, 53, 52, 51],
+                'screening_series' => [54, 52, 51, 50, 49, 47],
+                'risk_history' => [1, 2, 7],
+                'default_comment' => 'Priority intervention plan needed with specialist.',
+                'activities' => [
+                    [
+                        'type' => 'Completed Screening',
+                        'badge_type' => 'danger',
+                        'title' => 'High-Risk Screening Completed',
+                        'description' => 'Flagged for intensive occupational & speech therapy support.',
+                        'date' => '05 Dec 2026, 10:00 AM',
+                    ],
+                ],
+            ],
+            [
+                'code' => 'RPT-2026-006',
+                'child_id' => 'CHD-2026-049',
+                'child_name' => 'Hannah Sofea',
+                'age' => '6 yrs',
+                'age_full' => '6 years old',
+                'state' => 'Sarawak',
+                'status' => 'Active Monitoring',
+                'risk_level' => 'Moderate Risk',
+                'risk_key' => 'moderate',
+                'risk_type' => 'warning',
+                'date' => '2026-12-03',
+                'date_display' => '03 Dec 2026',
+                'latest_screening_note' => 'Moderate social cue delay; responding well to group play',
+                'progress_label' => 'Improving',
+                'progress_change' => '+3.8% Trend',
+                'progress_badge_type' => 'success',
+                'progress_subtext' => 'Positive behavioral gains over last 3 months',
+                'next_screening_date' => '03 Feb 2027',
+                'next_screening_badge' => 'In 2 Months',
+                'next_screening_note' => 'Scheduled partner centre review',
+                'behavior_series' => [66, 68, 69, 71, 73, 75],
+                'screening_series' => [64, 66, 68, 70, 71, 74],
+                'risk_history' => [4, 4, 2],
+                'default_comment' => 'Further observation recommended at partner centre.',
+                'activities' => [
+                    [
+                        'type' => 'Behavior Record',
+                        'badge_type' => 'info',
+                        'title' => 'Peer Play Observation Logged',
+                        'description' => 'Initiated turn-taking twice during guided session.',
+                        'date' => '03 Dec 2026, 01:30 PM',
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    private function resolveChildRecord(?string $childCodeOrName): array
+    {
+        $reports = $this->getSampleReports();
+
+        if ($childCodeOrName !== null && trim($childCodeOrName) !== '') {
+            $needle = mb_strtolower(trim($childCodeOrName));
+            foreach ($reports as $record) {
+                if (
+                    mb_strtolower($record['code']) === $needle ||
+                    str_contains(mb_strtolower($record['child_name']), $needle)
+                ) {
+                    return $record;
+                }
+            }
+        }
+
+        return $reports[0];
+    }
+
+    private function buildSeriesForPeriod(array $sixMonthSeries, string $period): array
+    {
+        return match ($period) {
+            '1m' => array_slice($sixMonthSeries, -4),
+            '3m' => array_slice($sixMonthSeries, -3),
+            '1y' => array_merge(
+                array_map(fn ($v) => max(35, $v - 8), $sixMonthSeries),
+                $sixMonthSeries
+            ),
+            default => $sixMonthSeries,
+        };
+    }
+}
