@@ -22,167 +22,245 @@ class ReportingController extends Controller
     }
 
     /**
-     * Interface 1: Parent / Caregiver Dashboard (Own Child Only)
+     * Parent / Caregiver Reporting & Analytics Dashboard
      */
     public function parentDashboard(Request $request): View
     {
         $data = $this->analyticsService->getParentDashboardData(
-            period: $request->query('period', '6m')
+            $request->query('period', '6m')
         );
 
-        $ngoRemarks = Schema::hasTable('report_comments')
-            ? ReportComment::where('child_name', 'like', '%Aiman Hakim%')->latest()->get()
-            : collect();
+        $ngoComments = collect();
+        $editingComment = null;
+
+        if (Schema::hasTable('report_comments')) {
+            $childCode = $data['child']['code'] ?? '';
+            $childName = $data['child']['name'] ?? '';
+
+            $ngoComments = ReportComment::query()
+                ->where(function ($query) use ($childCode, $childName) {
+                    if ($childCode !== '') {
+                        $query->where('report_code', $childCode);
+                    }
+                    if ($childName !== '') {
+                        $query->orWhere('child_name', $childName);
+                    }
+                })
+                ->latest()
+                ->get();
+
+            if ($request->filled('edit')) {
+                $editingComment = ReportComment::find($request->query('edit'));
+            }
+        }
 
         return view('reporting.parent', array_merge($data, [
-            'ngoRemarks' => $ngoRemarks,
+            'ngoComments' => $ngoComments,
+            'editingComment' => $editingComment,
             'activeRole' => 'parent',
         ]));
     }
 
     /**
-     * Interface 2: NGO Dashboard (All Children + Behavior Trend Analysis)
+     * NGO Reporting & Analytics Dashboard
      */
     public function ngoDashboard(Request $request): View
     {
         $data = $this->analyticsService->getNgoDashboardData(
-            period: $request->query('period', '6m'),
-            category: $request->query('category', 'all'),
-            search: $request->query('search')
+            $request->query('period', '6m'),
+            $request->query('risk', 'all'),
+            $request->query('search')
         );
 
-        $commentsCount = Schema::hasTable('report_comments')
-            ? ReportComment::count()
-            : 0;
+        $data['reports'] = $this->attachLatestComments($data['reports']);
+
+        $childComments = collect();
+        $editingComment = null;
+
+        if ($data['selectedChildDashboard'] !== null) {
+            $childCode = $data['selectedChildDashboard']['child']['code'];
+            $childName = $data['selectedChildDashboard']['child']['name'];
+            $matched = collect($data['reports'])->firstWhere('code', $childCode);
+
+            $data['selectedChildDashboard']['child']['comment'] = $matched['comment']
+                ?? $data['selectedChildDashboard']['child']['default_comment'];
+
+            if (Schema::hasTable('report_comments')) {
+                $childComments = ReportComment::query()
+                    ->where('report_code', $childCode)
+                    ->orWhere('child_name', $childName)
+                    ->latest()
+                    ->get();
+
+                if ($request->filled('edit')) {
+                    $editingComment = ReportComment::find($request->query('edit'));
+                }
+            }
+        }
 
         return view('reporting.ngo', array_merge($data, [
-            'commentsCount' => $commentsCount,
-            'activeRole' => 'ngo',
-        ]));
-    }
-
-    /**
-     * NGO Export Report Preview + Full Comment CRUD (Read)
-     */
-    public function exportReport(Request $request): View
-    {
-        $data = $this->analyticsService->getNgoDashboardData(
-            period: $request->query('period', '6m'),
-            category: $request->query('category', 'all'),
-            search: $request->query('search')
-        );
-
-        $tableReady = Schema::hasTable('report_comments');
-        $comments = $tableReady ? ReportComment::latest()->get() : collect();
-        $editingComment = ($tableReady && $request->filled('edit'))
-            ? ReportComment::find($request->query('edit'))
-            : null;
-
-        return view('reporting.export', array_merge($data, [
-            'comments' => $comments,
+            'childComments' => $childComments,
             'editingComment' => $editingComment,
-            'tableReady' => $tableReady,
             'activeRole' => 'ngo',
         ]));
     }
 
     /**
-     * CRUD: Create Comment
+     * Create Comment (menyokong kedua-dua interface NGO dan Parent)
      */
-    public function storeComment(Request $request): RedirectResponse
+    public function storeReportComment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'report_code' => ['required', 'string', 'max:50'],
-            'child_name' => ['required', 'string', 'max:120'],
-            'author_name' => ['required', 'string', 'max:100'],
-            'category' => ['required', 'in:Observation,Follow-up,Recommendation,Milestone'],
+            'child_name' => ['nullable', 'string', 'max:120'],
             'comment' => ['required', 'string', 'max:1000'],
         ]);
 
-        ReportComment::create($validated);
+        $isParent = $request->input('source', $request->query('source')) === 'parent';
 
-        return to_route('reporting.ngo.export', $request->only(['period', 'category', 'search']))
-            ->with('status', 'NGO comment added successfully.');
+        if (Schema::hasTable('report_comments')) {
+            $matchedReport = collect($this->analyticsService->getSampleReports())
+                ->firstWhere('code', $validated['report_code']);
+
+            ReportComment::create([
+                'report_code' => $validated['report_code'],
+                'child_name' => $validated['child_name'] ?? ($matchedReport['child_name'] ?? 'Unknown Child'),
+                'author_name' => auth()->user()->name ?? ($isParent ? 'Parent / Caregiver' : 'NGO Coordinator'),
+                'category' => $isParent ? 'Parent Note' : 'NGO Note',
+                'comment' => $validated['comment'],
+            ]);
+        }
+
+        if ($isParent) {
+            return to_route('reporting.parent', [
+                'period' => $request->query('period', '6m'),
+            ])->with('success', 'Comment created successfully.');
+        }
+
+        return to_route('reporting.ngo', array_filter([
+            'search' => $request->query('search', $validated['child_name'] ?? null),
+            'period' => $request->query('period', '6m'),
+        ]))->with('success', 'Comment created and sent to Parent Interface.');
     }
 
     /**
-     * CRUD: Update Comment
+     * Update Comment sedia ada (NGO & Parent)
      */
-    public function updateComment(Request $request, ReportComment $reportComment): RedirectResponse
+    public function updateReportComment(Request $request, ReportComment $reportComment): RedirectResponse
     {
         $validated = $request->validate([
-            'report_code' => ['required', 'string', 'max:50'],
-            'child_name' => ['required', 'string', 'max:120'],
-            'author_name' => ['required', 'string', 'max:100'],
-            'category' => ['required', 'in:Observation,Follow-up,Recommendation,Milestone'],
             'comment' => ['required', 'string', 'max:1000'],
         ]);
 
-        $reportComment->update($validated);
+        $isParent = $request->input('source', $request->query('source')) === 'parent';
 
-        return to_route('reporting.ngo.export', $request->only(['period', 'category', 'search']))
-            ->with('status', 'NGO comment updated successfully.');
+        $reportComment->update([
+            'comment' => $validated['comment'],
+        ]);
+
+        if ($isParent) {
+            return to_route('reporting.parent', [
+                'period' => $request->query('period', '6m'),
+            ])->with('success', 'Comment updated successfully.');
+        }
+
+        return to_route('reporting.ngo', array_filter([
+            'search' => $request->query('search', $reportComment->child_name),
+            'period' => $request->query('period', '6m'),
+        ]))->with('success', 'Comment updated successfully.');
     }
 
     /**
-     * CRUD: Delete Comment
+     * Delete Comment sedia ada (NGO & Parent)
      */
-    public function destroyComment(Request $request, ReportComment $reportComment): RedirectResponse
+    public function destroyReportComment(Request $request, ReportComment $reportComment): RedirectResponse
     {
+        $isParent = $request->input('source', $request->query('source')) === 'parent';
+        $childName = $request->query('search', $reportComment->child_name);
+
         $reportComment->delete();
 
-        return to_route('reporting.ngo.export', $request->only(['period', 'category', 'search']))
-            ->with('status', 'NGO comment deleted successfully.');
+        if ($isParent) {
+            return to_route('reporting.parent', [
+                'period' => $request->query('period', '6m'),
+            ])->with('success', 'Comment deleted successfully.');
+        }
+
+        return to_route('reporting.ngo', array_filter([
+            'search' => $childName,
+            'period' => $request->query('period', '6m'),
+        ]))->with('success', 'Comment deleted successfully.');
     }
 
     /**
-     * NGO CSV Download (Includes Child Reports + NGO Comments)
+     * Extract to PDF
      */
-    public function exportCsv(Request $request): StreamedResponse
+    public function extractPdf(Request $request): View
     {
+        $period = $request->query('period', '6m');
+        $generatedAt = now()->format('d M Y, h:i A');
+
+        if ($request->filled('report')) {
+            $childData = $this->analyticsService->getParentDashboardData($period, $request->query('report'));
+            $allWithComments = $this->attachLatestComments($this->analyticsService->getSampleReports());
+            $matched = collect($allWithComments)->firstWhere('code', $childData['child']['code']);
+
+            $childData['child']['comment'] = $matched['comment'] ?? $childData['child']['default_comment'];
+            $childData['generatedAt'] = $generatedAt;
+
+            return view('reporting.pdf-child', $childData);
+        }
+
         $data = $this->analyticsService->getNgoDashboardData(
-            period: $request->query('period', '6m'),
-            category: $request->query('category', 'all'),
-            search: $request->query('search')
+            $period,
+            $request->query('risk', 'all'),
+            $request->query('search')
         );
 
-        $comments = Schema::hasTable('report_comments')
-            ? ReportComment::latest()->get()
-            : collect();
+        $data['reports'] = $this->attachLatestComments($data['reports']);
+        $data['generatedAt'] = $generatedAt;
 
-        $filename = 'ngo-autism-analytics-report-'.now()->format('Y-m-d').'.csv';
+        return view('reporting.pdf-general', $data);
+    }
 
-        return response()->streamDownload(function () use ($data, $comments) {
+    /**
+     * Extract to CSV
+     */
+    public function extractCsv(Request $request): StreamedResponse
+    {
+        $data = $this->analyticsService->getNgoDashboardData(
+            $request->query('period', '6m'),
+            $request->query('risk', 'all'),
+            $request->query('search')
+        );
+
+        $reports = $this->attachLatestComments($data['reports']);
+
+        if ($request->filled('report')) {
+            $reports = array_values(array_filter(
+                $reports,
+                fn (array $row) => $row['code'] === $request->query('report')
+            ));
+        }
+
+        $filename = $request->filled('report')
+            ? 'autismcare-' . strtolower($request->query('report')) . '.csv'
+            : 'autismcare-ngo-reports-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($reports) {
             $handle = fopen('php://output', 'w');
 
-            fputcsv($handle, ['=== ALL CHILDREN ANALYTICS SUMMARY ===']);
-            fputcsv($handle, ['Report Code', 'Child Name', 'Module', 'Date', 'Score / Metric', 'Status', 'Summary']);
+            fputcsv($handle, ['Report ID', 'Child Name', 'Age', 'State', 'Risk Level', 'Date', 'Comment']);
 
-            foreach ($data['reports'] as $row) {
+            foreach ($reports as $row) {
                 fputcsv($handle, [
                     $row['code'],
                     $row['child_name'],
-                    $row['module'],
+                    $row['age'],
+                    $row['state'] ?? '-',
+                    $row['risk_level'],
                     $row['date'],
-                    $row['score'],
-                    $row['status'],
-                    $row['summary'],
-                ]);
-            }
-
-            fputcsv($handle, []);
-            fputcsv($handle, ['=== NGO COMMENTS & CASE REMARKS ===']);
-            fputcsv($handle, ['Comment ID', 'Report Code', 'Child Name', 'Officer Name', 'Category', 'Comment', 'Last Updated']);
-
-            foreach ($comments as $item) {
-                fputcsv($handle, [
-                    'CMT-'.$item->id,
-                    $item->report_code,
-                    $item->child_name,
-                    $item->author_name,
-                    $item->category,
-                    $item->comment,
-                    $item->updated_at->format('Y-m-d H:i'),
+                    $row['comment'],
                 ]);
             }
 
@@ -192,6 +270,9 @@ class ReportingController extends Controller
         ]);
     }
 
+    /**
+     * Halaman Placeholder untuk 6 modul lain
+     */
     public function placeholder(string $module): View
     {
         $modules = [
@@ -207,5 +288,27 @@ class ReportingController extends Controller
             'moduleKey' => $module,
             'moduleTitle' => $modules[$module] ?? 'Module',
         ]);
+    }
+
+    private function attachLatestComments(array $reports): array
+    {
+        if (! Schema::hasTable('report_comments')) {
+            return array_map(function (array $row) {
+                $row['comment'] = $row['default_comment'];
+                return $row;
+            }, $reports);
+        }
+
+        $savedComments = ReportComment::query()
+            ->latest('updated_at')
+            ->get()
+            ->unique('report_code')
+            ->keyBy('report_code');
+
+        return array_map(function (array $row) use ($savedComments) {
+            $record = $savedComments->get($row['code']);
+            $row['comment'] = $record ? $record->comment : $row['default_comment'];
+            return $row;
+        }, $reports);
     }
 }

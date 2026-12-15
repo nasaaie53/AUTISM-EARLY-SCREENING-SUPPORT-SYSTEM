@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommunityGroupController;
 use App\Http\Controllers\LabFormController;
 use App\Http\Controllers\LabNoteController;
 use App\Http\Controllers\LabPageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\SpecialEducationCentreController;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -50,36 +52,52 @@ Route::middleware('auth')->group(function () {
         return back()->with('status', 'Verification link sent.');
     })->middleware('throttle:6,1')->name('verification.send');
 
+    // Module 1: Reporting & Analytics (Parent & NGO Interfaces + CRUD Comments + PDF/CSV)
+    Route::prefix('reporting')->name('reporting.')->group(function () {
+        Route::get('/', [ReportingController::class, 'index'])->name('index');
+        Route::get('/parent', [ReportingController::class, 'parentDashboard'])->name('parent');
+
+        // NGO Interface
+        Route::get('/ngo', [ReportingController::class, 'ngoDashboard'])->name('ngo');
+        Route::post('/ngo/comments', [ReportingController::class, 'storeReportComment'])->name('ngo.comments.store');
+        Route::put('/ngo/comments/{reportComment}', [ReportingController::class, 'updateReportComment'])->name('ngo.comments.update');
+        Route::delete('/ngo/comments/{reportComment}', [ReportingController::class, 'destroyReportComment'])->name('ngo.comments.destroy');
+        Route::get('/ngo/pdf', [ReportingController::class, 'extractPdf'])->name('ngo.pdf');
+        Route::get('/ngo/csv', [ReportingController::class, 'extractCsv'])->name('ngo.csv');
+    });
+
     // Module 4: User Profile Management (Parent & NGO Profile + Child CRUD)
     Route::get('/profile-management', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile-management/account', [ProfileController::class, 'updateAccount'])->name('profile.account.update');
     Route::delete('/profile-management/account', [ProfileController::class, 'destroyAccount'])->name('profile.account.destroy');
-
     Route::post('/profile-management/children', [ProfileController::class, 'storeChild'])->name('profile.children.store');
     Route::get('/profile-management/children/{childProfile}/edit', [ProfileController::class, 'editChild'])->name('profile.children.edit');
     Route::put('/profile-management/children/{childProfile}', [ProfileController::class, 'updateChild'])->name('profile.children.update');
     Route::patch('/profile-management/children/{childProfile}/primary', [ProfileController::class, 'setPrimary'])->name('profile.children.primary');
     Route::delete('/profile-management/children/{childProfile}', [ProfileController::class, 'destroyChild'])->name('profile.children.destroy');
 
-    // Primary Module: Reporting & Analytics (Parent & NGO Interfaces + CRUD Comments)
-    Route::get('/reporting', [ReportingController::class, 'index'])->name('reporting.index');
-    Route::get('/reporting/parent', [ReportingController::class, 'parentDashboard'])->name('reporting.parent');
-    Route::get('/reporting/ngo', [ReportingController::class, 'ngoDashboard'])->name('reporting.ngo');
-    Route::get('/reporting/ngo/export-report', [ReportingController::class, 'exportReport'])->name('reporting.ngo.export');
-    Route::get('/reporting/ngo/export-csv', [ReportingController::class, 'exportCsv'])->name('reporting.ngo.csv');
-    Route::get('/reporting/export', [ReportingController::class, 'exportCsv'])->name('reporting.export');
+    // Module 5: Special Education Centre
+    Route::get('/special-education-centre', [SpecialEducationCentreController::class, 'index'])->name('centre.index');
+    Route::get('/special-education-centre/create', [SpecialEducationCentreController::class, 'create'])->name('centre.create');
+    Route::post('/special-education-centre', [SpecialEducationCentreController::class, 'store'])->name('centre.store');
+    Route::get('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'show'])->whereNumber('centreID')->name('centre.show');
+    Route::get('/special-education-centre/{centreID}/edit', [SpecialEducationCentreController::class, 'edit'])->whereNumber('centreID')->name('centre.edit');
+    Route::put('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'update'])->whereNumber('centreID')->name('centre.update');
+    Route::delete('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'destroy'])->whereNumber('centreID')->name('centre.destroy');
 
-    // NGO Export Report Comment CRUD Routes
-    Route::post('/reporting/ngo/comments', [ReportingController::class, 'storeComment'])->name('reporting.comments.store');
-    Route::put('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'updateComment'])->name('reporting.comments.update');
-    Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'destroyComment'])->name('reporting.comments.destroy');
+    // Module 7: Community Group
+    Route::get('/community-group', [CommunityGroupController::class, 'index'])->name('community.index');
+    Route::get('/community-group/{groupID}', [CommunityGroupController::class, 'show'])->whereNumber('groupID')->name('community.show');
+    Route::post('/community-group/{groupID}/join', [CommunityGroupController::class, 'join'])->whereNumber('groupID')->name('community.join');
+    Route::delete('/community-group/{groupID}/leave', [CommunityGroupController::class, 'leave'])->whereNumber('groupID')->name('community.leave');
+    Route::post('/community-group/{groupID}/messages', [CommunityGroupController::class, 'storeMessage'])->whereNumber('groupID')->name('community.message.store');
+    Route::put('/community-group/messages/{messageID}', [CommunityGroupController::class, 'updateMessage'])->whereNumber('messageID')->name('community.message.update');
+    Route::delete('/community-group/messages/{messageID}', [CommunityGroupController::class, 'destroyMessage'])->whereNumber('messageID')->name('community.message.destroy');
 
-    // Other Modules
+    // Remaining Placeholder Modules (Screening, Behavior Monitoring, Appointment Scheduling)
     Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
     Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
-    Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
     Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
-    Route::get('/community-group', [ReportingController::class, 'placeholder'])->defaults('module', 'community')->name('community.index');
 
     // Posts Resource
     Route::get('/posts/{post}/attachment', [PostController::class, 'attachment'])->name('posts.attachment');
