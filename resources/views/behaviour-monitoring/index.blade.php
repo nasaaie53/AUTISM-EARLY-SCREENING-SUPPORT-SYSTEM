@@ -39,13 +39,13 @@
     <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><h2>Behaviour records</h2>
             <form method="GET" style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <select name="childID"><option value="">All children</option>@foreach($children as $child)<option value="{{ $child->childID }}" @selected(request('childID') == $child->childID)>{{ $child->childName }}</option>@endforeach</select>
+                <select name="childID"><option value="">All children</option>@foreach($children as $child)<option value="{{ $child->id }}" @selected(request('childID') == $child->id)>{{ $child->name }}</option>@endforeach</select>
                 <select name="type"><option value="">All record types</option>@foreach(['Meltdown','Tantrum','Other'] as $type)<option @selected(request('type') === $type)>{{ $type }}</option>@endforeach</select>
                 <button class="btn btn-outline" type="submit">Filter</button>
             </form>
         </div>
         <div style="overflow-x:auto"><table class="data-table" style="width:100%;border-collapse:collapse"><thead><tr><th>Child</th><th>Record name</th><th>Date &amp; time</th><th>Type</th><th>Mood</th><th>Actions</th></tr></thead><tbody>
-        @forelse($logs as $log)<tr><td>{{ $log->child?->childName }}</td><td>{{ $log->logName }}</td><td>{{ $log->logDate->format('d M Y') }} {{ substr($log->logTime,0,5) }}</td><td>{{ $log->logType }}</td><td>{{ $log->moodRating }}/5</td><td><a href="{{ route('behavior.show',$log) }}">View</a> · <a href="{{ route('behavior.edit',$log) }}">Edit</a></td></tr>
+        @forelse($logs as $log)<tr><td>{{ $log->child?->name }}</td><td>{{ $log->logName }}</td><td>{{ $log->logDate->format('d M Y') }} {{ substr($log->logTime,0,5) }}</td><td>{{ $log->logType }}</td><td>{{ $log->moodRating }}/5</td><td><a href="{{ route('behavior.show',$log) }}">View</a> · <a href="{{ route('behavior.edit',$log) }}">Edit</a></td></tr>
         @empty<tr><td colspan="6">No behaviour records found. Start by adding a record.</td></tr>@endforelse
         </tbody></table></div>
         <div style="margin-top:1rem">{{ $logs->links() }}</div>

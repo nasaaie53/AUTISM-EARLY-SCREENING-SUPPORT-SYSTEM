@@ -5,7 +5,7 @@
 <section class="page-section"><div class="page-heading"><p class="eyebrow">BEHAVIOUR MONITORING</p><h1>Add Behaviour Record</h1><p>Enter the daily log and at least one observation.</p></div>
 <form method="POST" action="{{ route('behavior.store') }}" enctype="multipart/form-data" class="panel">@csrf
 <h2>Behaviour log</h2><div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
-<label>Child<select name="childID" required><option value="">Select child</option>@foreach($children as $child)<option value="{{ $child->childID }}" @selected(old('childID')==$child->childID)>{{ $child->childName }}</option>@endforeach</select></label>
+<label>Child<select name="childID" required><option value="">Select child</option>@foreach($children as $child)<option value="{{ $child->id }}" @selected(old('childID')==$child->id)>{{ $child->name }}</option>@endforeach</select></label>
 <label>Log name<input name="logName" maxlength="100" value="{{ old('logName') }}" required></label>
 <label>Date<input type="date" name="logDate" value="{{ old('logDate',date('Y-m-d')) }}" required></label>
 <label>Time<input type="time" name="logTime" value="{{ old('logTime',date('H:i')) }}" required></label>

@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Models;
@@ -37,17 +36,24 @@ class Child extends Model
 
     public function appointments(): HasMany
     {
-        return $this->hasMany(Appointment::class, 'child_id');
+        return $this->hasMany(Appointment::class, 'child_id', 'id');
     }
 
     public function reports(): HasMany
     {
-        return $this->hasMany(AnalyticsReport::class, 'child_id');
+        return $this->hasMany(AnalyticsReport::class, 'child_id', 'id');
     }
 
+    // Reporting & Analytics
     public function behaviorLogs(): HasMany
     {
-        return $this->hasMany(BehaviorLog::class, 'child_id');
+        return $this->hasMany(BehaviorLog::class, 'child_id', 'id');
+    }
+
+    // Behaviour Monitoring
+    public function behaviourLogs(): HasMany
+    {
+        return $this->hasMany(BehaviourLog::class, 'childID', 'id');
     }
 
     public function getAgeLabelAttribute(): string

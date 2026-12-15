@@ -14,8 +14,8 @@
             <select name="childID" id="childID" class="form-control" required>
                 <option value="">-- Select Child --</option>
                 @foreach ($children as $child)
-                    <option value="{{ $child->childID }}" {{ old('childID') == $child->childID ? 'selected' : '' }}>
-                        {{ $child->childName }}
+                    <option value="{{ $child->id }}" {{ old('childID') == $child->id ? 'selected' : '' }}>
+                        {{ $child->name }}
                     </option>
                 @endforeach
             </select>

@@ -8,13 +8,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Minimal shared Child table because the current project ZIP does not
-        // yet contain the Profile Management module's children table.
+        // Create a shared Child table only when no earlier module has created it.
         if (! Schema::hasTable('children')) {
             Schema::create('children', function (Blueprint $table) {
-                $table->id('childID');
-                $table->foreignId('parentID')->constrained('users')->cascadeOnDelete();
-                $table->string('childName', 150);
+                $table->id();
+                $table->foreignId('parent_id')->constrained('users')->cascadeOnDelete();
+                $table->string('name', 150);
                 $table->timestamps();
             });
         }
@@ -29,7 +28,7 @@ return new class extends Migration
             $table->string('notes', 500)->nullable();
             $table->foreignId('parentID')->constrained('users')->cascadeOnDelete();
             $table->unsignedBigInteger('childID');
-            $table->foreign('childID')->references('childID')->on('children')->cascadeOnDelete();
+            $table->foreign('childID')->references('id')->on('children')->cascadeOnDelete();
             $table->timestamps();
             $table->index(['childID', 'logDate']);
         });
