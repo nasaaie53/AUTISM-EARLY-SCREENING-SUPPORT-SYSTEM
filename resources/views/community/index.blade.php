@@ -114,8 +114,7 @@
                                 @endif
                             @endif
                         @else
-                            <a href="{{ route('login') }}"
-                               class="btn btn-primary">
+                            <a href="{{ route('auth.login') }}" class="btn btn-primary">
                                 Log In to Join
                             </a>
                         @endauth
