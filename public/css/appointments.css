@@ -1,0 +1,135 @@
+/* TechNova – appointment module styling (Doccure-inspired: teal accents, soft cards, banner header) */
+.ap-scope {
+    --tn-primary: #09dca4;
+    --tn-primary-dark: #07b98a;
+    --tn-cyan: #0de0fe;
+    --tn-dark: #272b41;
+    --tn-muted: #757575;
+    --tn-border: #ececf3;
+    --tn-bg: #f7f8fc;
+}
+
+.ap-scope {
+    font-family: inherit;
+    background: transparent;
+    color: var(--tn-dark);
+    line-height: 1.5;
+}
+
+.ap-scope a { color: var(--tn-primary-dark); text-decoration: none; }
+.ap-scope a:hover { color: var(--tn-primary); }
+
+/* ---------- Buttons ---------- */
+.ap-scope .btn-tn {
+    background: linear-gradient(135deg, var(--tn-cyan), var(--tn-primary));
+    border: 0; color: #fff; font-weight: 600; border-radius: 50px; padding: .55rem 1.5rem;
+    transition: transform .15s, box-shadow .15s;
+}
+.ap-scope .btn-tn:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(9, 220, 164, .35); }
+.ap-scope .btn-outline-tn {
+    border: 1px solid var(--tn-primary); color: var(--tn-primary-dark); background: #fff;
+    border-radius: 50px; font-weight: 500;
+}
+.ap-scope .btn-outline-tn:hover { background: var(--tn-primary); color: #fff; }
+
+/* ---------- Banner ---------- */
+.ap-scope .tn-banner {
+    background: linear-gradient(135deg, #0de0fe 0%, #09dca4 100%);
+    color: #fff; padding: 2.2rem 0;
+}
+.ap-scope .tn-banner h2 { font-weight: 600; margin: 0; }
+.ap-scope .tn-banner .breadcrumb { margin: 0 0 .4rem; --bs-breadcrumb-divider-color: rgba(255,255,255,.7); }
+.ap-scope .tn-banner .breadcrumb a, .ap-scope .tn-banner .breadcrumb-item.active { color: rgba(255, 255, 255, .9); font-size: .9rem; }
+
+/* ---------- Cards ---------- */
+.ap-scope .tn-card {
+    background: #fff; border: 1px solid var(--tn-border); border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(39, 43, 65, .04);
+}
+.ap-scope .tn-card-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--tn-border); font-weight: 600; }
+.ap-scope .tn-card-body { padding: 1.25rem; }
+
+/* ---------- Sidebar (profile widget) ---------- */
+.ap-scope .tn-avatar {
+    width: 72px; height: 72px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--tn-cyan), var(--tn-primary)); color: #fff; font-weight: 600; font-size: 1.5rem;
+}
+.ap-scope .tn-avatar.sm { width: 48px; height: 48px; font-size: 1rem; }
+.ap-scope .tn-side-menu a {
+    display: flex; align-items: center; gap: .75rem; padding: .75rem 1.25rem; color: var(--tn-dark); font-weight: 500;
+    border-left: 3px solid transparent;
+}
+.ap-scope .tn-side-menu a i { width: 20px; color: var(--tn-muted); text-align: center; }
+.ap-scope .tn-side-menu a:hover, .ap-scope .tn-side-menu a.active { background: #f0fffb; border-left-color: var(--tn-primary); color: var(--tn-primary-dark); }
+.ap-scope .tn-side-menu a.active i, .ap-scope .tn-side-menu a:hover i { color: var(--tn-primary-dark); }
+
+/* ---------- Stat tiles ---------- */
+.ap-scope .stat-tile { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; }
+.ap-scope .stat-icon {
+    width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; color: #fff;
+}
+.ap-scope .stat-icon.i1 { background: linear-gradient(135deg, #0de0fe, #09dca4); }
+.ap-scope .stat-icon.i2 { background: linear-gradient(135deg, #ffbc34, #ff9f1a); }
+.ap-scope .stat-icon.i3 { background: linear-gradient(135deg, #7638ff, #a47bff); }
+.ap-scope .stat-icon.i4 { background: linear-gradient(135deg, #ff6b81, #ff4d6d); }
+.ap-scope .stat-tile .num { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+.ap-scope .stat-tile .lbl { color: var(--tn-muted); font-size: .85rem; }
+
+/* ---------- Appointment cards ---------- */
+.ap-scope .appt-card {
+    display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; background: #fff;
+    border: 1px solid var(--tn-border); border-radius: 14px; margin-bottom: .9rem; flex-wrap: wrap;
+}
+.ap-scope .appt-card:hover { box-shadow: 0 6px 20px rgba(39, 43, 65, .08); }
+.ap-scope .appt-date {
+    min-width: 64px; text-align: center; border-radius: 12px; padding: .5rem .25rem; background: #f0fffb;
+    border: 1px solid #c9f5e8; line-height: 1.15;
+}
+.ap-scope .appt-date .d { display: block; font-size: 1.5rem; font-weight: 700; color: var(--tn-primary-dark); }
+.ap-scope .appt-date .m { display: block; font-size: .8rem; font-weight: 600; text-transform: uppercase; }
+.ap-scope .appt-date .y { display: block; font-size: .7rem; color: var(--tn-muted); }
+.ap-scope .appt-body { flex: 1; min-width: 220px; }
+.ap-scope .appt-meta { color: var(--tn-muted); font-size: .85rem; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.ap-scope .appt-meta i { color: var(--tn-primary); margin-right: .25rem; }
+
+/* ---------- Status badges ---------- */
+.ap-scope .status-badge { padding: .35rem .8rem; border-radius: 50px; font-size: .75rem; font-weight: 600; text-transform: capitalize; }
+.ap-scope .status-pending   { background: #fff4d6; color: #b57a00; }
+.ap-scope .status-confirmed { background: #d8f8ec; color: #0a8f66; }
+.ap-scope .status-declined  { background: #ffe3e6; color: #d6293e; }
+.ap-scope .status-cancelled { background: #ececf1; color: #6c6f80; }
+.ap-scope .status-completed { background: #dff3ff; color: #0f78b8; }
+
+/* ---------- NGO cards & slot chips (booking) ---------- */
+.ap-scope .ngo-card { padding: 1.25rem; margin-bottom: 1.25rem; }
+.ap-scope .slot-day { font-weight: 600; font-size: .9rem; margin: .9rem 0 .4rem; color: var(--tn-dark); }
+.ap-scope .slot-chip {
+    display: inline-block; padding: .4rem .85rem; margin: 0 .4rem .5rem 0; border-radius: 8px; font-size: .82rem;
+    font-weight: 500; border: 1px solid var(--tn-primary); color: var(--tn-primary-dark); background: #fff;
+}
+.ap-scope .slot-chip:hover { background: var(--tn-primary); color: #fff; }
+.ap-scope .slot-chip.disabled { border-color: var(--tn-border); color: #b5b7c4; background: #f6f6f9; pointer-events: none; }
+.ap-scope .slot-chip.booked { border-color: #ffd9a0; color: #b57a00; background: #fff8ea; }
+
+/* radio slot picker (reschedule) */
+.ap-scope .slot-radio { display: none; }
+.ap-scope .slot-radio + label { cursor: pointer; }
+.ap-scope .slot-radio:checked + label { background: var(--tn-primary); color: #fff; box-shadow: 0 4px 12px rgba(9, 220, 164, .4); }
+
+/* ---------- Forms ---------- */
+.ap-scope .form-control, .ap-scope .form-select { border-radius: 10px; padding: .6rem .9rem; border-color: #dfe1ec; }
+.ap-scope .form-control:focus, .ap-scope .form-select:focus { border-color: var(--tn-primary); box-shadow: 0 0 0 .2rem rgba(9, 220, 164, .18); }
+.ap-scope .role-option { cursor: pointer; }
+.ap-scope .role-option .tn-card { padding: 1rem; text-align: center; border: 2px solid var(--tn-border); box-shadow: none; }
+.ap-scope .role-option input:checked + .tn-card { border-color: var(--tn-primary); background: #f0fffb; }
+
+/* ---------- Tabs ---------- */
+.ap-scope .tn-tabs { border-bottom: 1px solid var(--tn-border); margin-bottom: 1.25rem; gap: .25rem; }
+.ap-scope .tn-tabs .nav-link { color: var(--tn-muted); font-weight: 500; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+.ap-scope .tn-tabs .nav-link.active { color: var(--tn-primary-dark); border-bottom-color: var(--tn-primary); background: transparent; }
+
+
+/* ---------- Banner inside the team's portal layout ---------- */
+.ap-scope .tn-banner { border-radius: 14px; margin-bottom: 1.5rem; padding: 1.5rem 1.75rem; }
+.ap-scope .tn-banner .breadcrumb { padding: 0; background: transparent; }
