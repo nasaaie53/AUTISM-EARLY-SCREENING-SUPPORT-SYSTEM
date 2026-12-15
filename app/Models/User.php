@@ -32,7 +32,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, HasAppointmentFeatures;
+    use HasApiTokens, HasAppointmentFeatures, HasFactory, Notifiable;
 
     public function posts(): HasMany
     {

@@ -12,9 +12,7 @@ use Illuminate\View\View;
 
 class AppointmentController extends Controller
 {
-    public function __construct(private AppointmentService $appointments)
-    {
-    }
+    public function __construct(private AppointmentService $appointments) {}
 
     public function index(Request $request): View
     {

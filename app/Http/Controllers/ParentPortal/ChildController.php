@@ -71,7 +71,7 @@ class ChildController extends Controller
                 'required',
                 'date',
                 'before_or_equal:today',
-                'after_or_equal:' . now()->subYears(18)->toDateString(),
+                'after_or_equal:'.now()->subYears(18)->toDateString(),
             ],
             'gender' => ['required', 'in:male,female'],
             'notes' => ['nullable', 'string', 'max:1000'],

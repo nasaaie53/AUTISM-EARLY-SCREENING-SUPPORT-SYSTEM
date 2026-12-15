@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\AnalyticsReport;
 use App\Models\BehaviorLog;
 use App\Models\Child;
-use App\Models\ReportComment;
 use Illuminate\Database\Seeder;
 
 class AutismCareSeeder extends Seeder
