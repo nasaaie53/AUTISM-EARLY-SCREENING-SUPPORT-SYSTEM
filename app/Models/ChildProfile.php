@@ -2,26 +2,32 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable([
-    'user_id',
-    'child_code',
-    'child_name',
-    'my_kid_no',
-    'date_of_birth',
-    'gender',
-    'support_level',
-    'developmental_notes',
-    'is_primary',
-])]
 class ChildProfile extends Model
 {
-    use HasFactory;
+    protected $fillable = [
+        'user_id',
+        'child_code',
+        'child_name',
+        'my_kid_no',
+        'birth_cert_no',
+        'oku_reg_no',
+        'date_of_birth',
+        'gender',
+        'support_level',
+        'oku_subcategory',
+        'func_mobility',
+        'func_daily_living',
+        'func_communication',
+        'func_behavior',
+        'school_placement',
+        'school_name',
+        'developmental_notes',
+        'is_primary',
+    ];
 
     protected function casts(): array
     {
@@ -36,32 +42,8 @@ class ChildProfile extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function getAgeDisplayAttribute(): string
+    public function screenings(): HasMany
     {
-        if (! $this->date_of_birth) {
-            return 'N/A';
-        }
-
-        $years = (int) $this->date_of_birth->diffInYears(Carbon::now());
-        $months = (int) $this->date_of_birth->copy()->addYears($years)->diffInMonths(Carbon::now());
-
-        if ($years < 2) {
-            $totalMonths = (int) $this->date_of_birth->diffInMonths(Carbon::now());
-
-            return "{$totalMonths} months old";
-        }
-
-        return $months > 0 ? "{$years} yrs {$months} mos" : "{$years} years old";
-    }
-
-    public function getInitialsAttribute(): string
-    {
-        $parts = preg_split('/\s+/', trim($this->child_name)) ?: [];
-        $initials = '';
-        foreach (array_slice($parts, 0, 2) as $part) {
-            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
-        }
-
-        return $initials ?: 'CH';
+        return $this->hasMany(Screening::class);
     }
 }
