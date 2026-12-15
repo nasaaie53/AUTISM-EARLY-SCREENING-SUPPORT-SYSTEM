@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BehaviourMonitoringController;
 use App\Http\Controllers\LabFormController;
 use App\Http\Controllers\LabNoteController;
 use App\Http\Controllers\LabPageController;
@@ -28,7 +29,22 @@ Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::c
 
 // Other 6 Modules (Navigation Buttons & Empty Placeholders)
 Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
-Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
+
+// Behaviour Monitoring Module
+Route::middleware('auth')->prefix('behavior-monitoring')->name('behavior.')->group(function () {
+    Route::get('/', [BehaviourMonitoringController::class, 'index'])->name('index');
+    Route::get('/create', [BehaviourMonitoringController::class, 'create'])->name('create');
+    Route::post('/', [BehaviourMonitoringController::class, 'store'])->name('store');
+
+    Route::get('/{behaviourLog}', [BehaviourMonitoringController::class, 'show'])->whereNumber('behaviourLog')->name('show');
+    Route::get('/{behaviourLog}/edit', [BehaviourMonitoringController::class, 'edit'])->whereNumber('behaviourLog')->name('edit');
+    Route::put('/{behaviourLog}', [BehaviourMonitoringController::class, 'update'])->whereNumber('behaviourLog')->name('update');
+    Route::delete('/{behaviourLog}', [BehaviourMonitoringController::class, 'destroy'])->whereNumber('behaviourLog')->name('destroy');
+
+    Route::post('/{behaviourLog}/observations', [BehaviourMonitoringController::class, 'addObservation'])->whereNumber('behaviourLog')->name('observations.store');
+    Route::delete('/{behaviourLog}/observations/{observation}', [BehaviourMonitoringController::class, 'deleteObservation'])->whereNumber('observation')->whereNumber('behaviourLog')->name('observations.destroy');
+});
+
 Route::get('/profile-management', [ReportingController::class, 'placeholder'])->defaults('module', 'profile')->name('profile.index');
 Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
 Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
