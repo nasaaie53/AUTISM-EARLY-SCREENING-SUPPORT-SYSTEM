@@ -150,7 +150,7 @@ class ReportingController extends Controller
             ? ReportComment::latest()->get()
             : collect();
 
-        $filename = 'ngo-autism-analytics-report-' . now()->format('Y-m-d') . '.csv';
+        $filename = 'ngo-autism-analytics-report-'.now()->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($data, $comments) {
             $handle = fopen('php://output', 'w');
@@ -176,7 +176,7 @@ class ReportingController extends Controller
 
             foreach ($comments as $item) {
                 fputcsv($handle, [
-                    'CMT-' . $item->id,
+                    'CMT-'.$item->id,
                     $item->report_code,
                     $item->child_name,
                     $item->author_name,
