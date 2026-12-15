@@ -4,7 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Models\Appointment;
 use App\Models\AvailabilitySlot;
-use App\Models\Child;
+use App\Models\ChildProfile;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -20,19 +20,9 @@ trait HasAppointmentFeatures
     /** Eloquent calls initialize{TraitName}() automatically – this makes the new columns mass-assignable. */
     public function initializeHasAppointmentFeatures(): void
     {
-        $this->mergeFillable(['role', 'phone', 'organization', 'specialization', 'bio']);
+        $this->mergeFillable(['phone', 'organization', 'specialization', 'bio']);
     }
 
-    /** Anyone who is not an NGO account is treated as a parent (e.g. users registered before roles existed). */
-    public function isParent(): bool
-    {
-        return ($this->role ?? 'parent') === 'parent';
-    }
-
-    public function isNgo(): bool
-    {
-        return $this->role === 'ngo';
-    }
 
     public function getInitialsAttribute(): string
     {
@@ -46,7 +36,7 @@ trait HasAppointmentFeatures
     // ---- Parent relations
     public function children(): HasMany
     {
-        return $this->hasMany(Child::class, 'parent_id');
+        return $this->hasMany(ChildProfile::class, 'user_id');
     }
 
     public function parentAppointments(): HasMany

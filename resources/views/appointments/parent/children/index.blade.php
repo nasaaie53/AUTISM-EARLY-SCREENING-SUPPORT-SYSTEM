@@ -14,21 +14,21 @@
 
     @forelse ($children as $child)
         <div class="appt-card">
-            <div class="tn-avatar sm">{{ mb_strtoupper(mb_substr($child->name, 0, 1)) }}</div>
+            <div class="tn-avatar sm">{{$child->initials }}</div>
             <div class="appt-body">
-                <h6 class="mb-1">{{ $child->name }}</h6>
+                <h6 class="mb-1">{{ $child->child_name }}</h6>
                 <div class="appt-meta">
                     <span><i class="fa-solid fa-cake-candles"></i>{{ $child->date_of_birth->format('d M Y') }} ({{ $child->age_label }})</span>
                     <span><i class="fa-solid fa-venus-mars"></i>{{ ucfirst($child->gender) }}</span>
                 </div>
-                @if ($child->notes)
-                    <small class="text-muted d-block mt-1">{{ \Illuminate\Support\Str::limit($child->notes, 120) }}</small>
+                @if ($child->developmental_notes)
+                    <small class="text-muted d-block mt-1">{{ \Illuminate\Support\Str::limit($child->developmental_notes, 120) }}</small>
                 @endif
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('appointments.parent.children.edit', $child) }}" class="btn btn-outline-tn btn-sm px-3">Edit</a>
                 <form method="POST" action="{{ route('appointments.parent.children.destroy', $child) }}"
-                      onsubmit="return confirm('Remove {{ addslashes($child->name) }}?');">
+                      onsubmit="return confirm('Remove {{ addslashes($child->child_name) }}?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">Remove</button>

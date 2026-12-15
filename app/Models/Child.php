@@ -16,6 +16,10 @@ class Child extends Model
         'date_of_birth',
         'gender',
         'notes',
+        'age',
+        'guardian_name',
+        'support_level',
+        'risk_status',
     ];
 
     protected function casts(): array
@@ -35,6 +39,16 @@ class Child extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function reports(): HasMany
+    {
+        return $this->hasMany(AnalyticsReport::class);
+    }
+
+    public function behaviorLogs(): HasMany
+    {
+        return $this->hasMany(BehaviorLog::class);
+    }
+
     /** e.g. "2 yrs 4 mo" – months matter for early screening. */
     public function getAgeLabelAttribute(): string
     {
@@ -42,10 +56,10 @@ class Child extends Model
         $parts = [];
 
         if ($diff->y > 0) {
-            $parts[] = $diff->y.' yr'.($diff->y > 1 ? 's' : '');
+            $parts[] = $diff->y . ' yr' . ($diff->y > 1 ? 's' : '');
         }
 
-        $parts[] = $diff->m.' mo';
+        $parts[] = $diff->m . ' mo';
 
         return implode(' ', $parts);
     }
