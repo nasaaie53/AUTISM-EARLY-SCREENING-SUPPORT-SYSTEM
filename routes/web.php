@@ -72,6 +72,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/screening/create', [ScreeningController::class, 'create'])->name('screening.create');
     Route::post('/screening', [ScreeningController::class, 'store'])->name('screening.store');
     Route::get('/screening/{screening}', [ScreeningController::class, 'show'])->name('screening.show');
+    Route::get('/screening/{screening}/edit', [ScreeningController::class, 'edit'])->name('screening.edit');
+    Route::put('/screening/{screening}', [ScreeningController::class, 'update'])->name('screening.update');
     Route::delete('/screening/{screening}', [ScreeningController::class, 'destroy'])->name('screening.destroy');
 
     // Module 4: User Profile Management (Parent & NGO Profile + Child CRUD)

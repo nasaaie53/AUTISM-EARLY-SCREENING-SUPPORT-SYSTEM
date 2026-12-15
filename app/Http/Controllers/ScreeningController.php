@@ -60,25 +60,7 @@ class ScreeningController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $rules = [
-            'child_name' => ['required', 'string', 'max:120'],
-            'my_kid_no' => ['nullable', 'string', 'max:30'],
-            'child_age_months' => ['required', 'integer', 'min:12', 'max:144'],
-            'gender' => ['required', Rule::in(['Male', 'Female'])],
-            'developmental_notes' => ['nullable', 'string', 'max:2000'],
-            'answers' => ['required', 'array', 'size:20'],
-        ];
-
-        for ($i = 1; $i <= 20; $i++) {
-            $rules["answers.{$i}"] = ['required', Rule::in(['yes', 'no'])];
-        }
-
-        $validated = $request->validate($rules, [
-            'answers.required' => 'Please answer all 20 M-CHAT-R questions before submitting.',
-            'answers.size' => 'Please answer all 20 M-CHAT-R questions before submitting.',
-            'answers.*.required' => 'Every question (Q1 to Q20) must be answered Yes or No.',
-        ]);
-
+        $validated = $this->validateScreening($request);
         $evaluation = $this->scorer->evaluate($validated['answers']);
 
         $code = 'SCR-'.date('Y').'-'.str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
@@ -109,8 +91,10 @@ class ScreeningController extends Controller
             ->with('status', "M-CHAT-R screening completed ({$screening->screening_code}) — Result: {$screening->risk_level}.");
     }
 
-    public function show(Screening $screening): View
+    public function show(Request $request, Screening $screening): View
     {
+        abort_if($request->user() && $screening->user_id !== $request->user()->id, 403);
+
         $screening->load('answers');
         $answersByQuestion = $screening->answers->keyBy('question_number');
 
@@ -121,11 +105,77 @@ class ScreeningController extends Controller
         ]);
     }
 
-    public function destroy(Screening $screening): RedirectResponse
+    public function edit(Request $request, Screening $screening): View
     {
+        abort_if($request->user() && $screening->user_id !== $request->user()->id, 403);
+
+        $screening->load('answers');
+        $existingAnswers = $screening->answers
+            ->mapWithKeys(fn ($ans) => [$ans->question_number => strtolower((string) $ans->answer)])
+            ->all();
+
+        return view('screening.edit', [
+            'screening' => $screening,
+            'questions' => $this->scorer->getQuestions(),
+            'existingAnswers' => $existingAnswers,
+        ]);
+    }
+
+    public function update(Request $request, Screening $screening): RedirectResponse
+    {
+        abort_if($request->user() && $screening->user_id !== $request->user()->id, 403);
+
+        $validated = $this->validateScreening($request);
+        $evaluation = $this->scorer->evaluate($validated['answers']);
+
+        DB::transaction(function () use ($screening, $validated, $evaluation) {
+            $screening->update([
+                'child_name' => $validated['child_name'],
+                'my_kid_no' => $validated['my_kid_no'] ?? null,
+                'child_age_months' => $validated['child_age_months'],
+                'gender' => $validated['gender'],
+                'total_score' => $evaluation['total_score'],
+                'risk_level' => $evaluation['risk_level'],
+                'developmental_notes' => $validated['developmental_notes'] ?? null,
+            ]);
+
+            $screening->answers()->delete();
+            $screening->answers()->createMany($evaluation['answer_rows']);
+        });
+
+        return to_route('screening.show', $screening)
+            ->with('status', "Screening record {$screening->screening_code} updated — Recalculated Result: {$screening->risk_level}.");
+    }
+
+    public function destroy(Request $request, Screening $screening): RedirectResponse
+    {
+        abort_if($request->user() && $screening->user_id !== $request->user()->id, 403);
+
         $code = $screening->screening_code;
         $screening->delete();
 
         return to_route('screening.index')->with('status', "Screening record {$code} deleted.");
+    }
+
+    private function validateScreening(Request $request): array
+    {
+        $rules = [
+            'child_name' => ['required', 'string', 'max:120'],
+            'my_kid_no' => ['nullable', 'string', 'max:30'],
+            'child_age_months' => ['required', 'integer', 'min:12', 'max:144'],
+            'gender' => ['required', Rule::in(['Male', 'Female'])],
+            'developmental_notes' => ['nullable', 'string', 'max:2000'],
+            'answers' => ['required', 'array', 'size:20'],
+        ];
+
+        for ($i = 1; $i <= 20; $i++) {
+            $rules["answers.{$i}"] = ['required', Rule::in(['yes', 'no'])];
+        }
+
+        return $request->validate($rules, [
+            'answers.required' => 'Please answer all 20 M-CHAT-R questions before submitting.',
+            'answers.size' => 'Please answer all 20 M-CHAT-R questions before submitting.',
+            'answers.*.required' => 'Every question (Q1 to Q20) must be answered Yes or No.',
+        ]);
     }
 }
