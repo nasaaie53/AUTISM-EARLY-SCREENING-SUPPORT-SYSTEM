@@ -31,8 +31,8 @@ class ScreeningController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('child_name', 'like', "%{$search}%")
-                  ->orWhere('screening_code', 'like', "%{$search}%")
-                  ->orWhere('my_kid_no', 'like', "%{$search}%");
+                    ->orWhere('screening_code', 'like', "%{$search}%")
+                    ->orWhere('my_kid_no', 'like', "%{$search}%");
             });
         }
 
@@ -81,9 +81,9 @@ class ScreeningController extends Controller
 
         $evaluation = $this->scorer->evaluate($validated['answers']);
 
-        $code = 'SCR-' . date('Y') . '-' . str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
+        $code = 'SCR-'.date('Y').'-'.str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
         while (Screening::where('screening_code', $code)->exists()) {
-            $code = 'SCR-' . date('Y') . '-' . Str::upper(Str::random(4));
+            $code = 'SCR-'.date('Y').'-'.Str::upper(Str::random(4));
         }
 
         $screening = DB::transaction(function () use ($request, $validated, $evaluation, $code) {

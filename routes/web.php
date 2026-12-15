@@ -1,14 +1,18 @@
 <?php
-use App\Http\Controllers\ScreeningController;
+
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LabFormController;
 use App\Http\Controllers\LabNoteController;
 use App\Http\Controllers\LabPageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\ScreeningController;
+use App\Models\Post;
+use App\Models\User;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 // Redirect root URL directly to Reporting & Analytics
 Route::redirect('/', '/reporting/parent');
@@ -85,9 +89,9 @@ Route::post('/lab/forms', [LabFormController::class, 'store'])->name('lab.forms.
 Route::get('/lab/database', function () {
     return response()->json([
         'connection' => config('database.default'),
-        'users' => \App\Models\User::count(),
-        'posts' => \App\Models\Post::count(),
-        'summary_column' => \Illuminate\Support\Facades\Schema::hasColumn('posts', 'summary'),
+        'users' => User::count(),
+        'posts' => Post::count(),
+        'summary_column' => Schema::hasColumn('posts', 'summary'),
     ]);
 })->name('lab.database');
 
