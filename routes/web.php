@@ -85,6 +85,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'update'])->whereNumber('centreID')->name('centre.update');
     Route::delete('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'destroy'])->whereNumber('centreID')->name('centre.destroy');
 
+    // Module 6: Appointment Scheduling (opens the real Appointment module)
+    Route::redirect('/appointment-scheduling', '/appointments')->name('appointments.index');
+
     // Module 7: Community Group
     Route::get('/community-group', [CommunityGroupController::class, 'index'])->name('community.index');
     Route::get('/community-group/{groupID}', [CommunityGroupController::class, 'show'])->whereNumber('groupID')->name('community.show');
@@ -94,10 +97,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/community-group/messages/{messageID}', [CommunityGroupController::class, 'updateMessage'])->whereNumber('messageID')->name('community.message.update');
     Route::delete('/community-group/messages/{messageID}', [CommunityGroupController::class, 'destroyMessage'])->whereNumber('messageID')->name('community.message.destroy');
 
-    // Remaining Placeholder Modules (Screening, Behavior Monitoring, Appointment Scheduling)
+    // Remaining Placeholder Modules (Screening, Behavior Monitoring)
     Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
     Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
-    Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
 
     // Posts Resource
     Route::get('/posts/{post}/attachment', [PostController::class, 'attachment'])->name('posts.attachment');
@@ -125,3 +127,6 @@ Route::get('/lab/database', function () {
 })->name('lab.database');
 
 Route::resource('lab/notes', LabNoteController::class)->names('lab.notes');
+
+// ADDED: Appointment Schedule module (2.6) routes
+require __DIR__ . '/appointments.php';

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAppointmentFeatures;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,8 +17,12 @@ use Laravel\Sanctum\HasApiTokens;
     'name',
     'email',
     'password',
+    'role',
     'user_role',
     'phone',
+    'organization',
+    'specialization',
+    'bio',
     'city',
     'relationship',
     'ngo_name',
@@ -29,7 +34,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasAppointmentFeatures;
 
     public function posts(): HasMany
     {
