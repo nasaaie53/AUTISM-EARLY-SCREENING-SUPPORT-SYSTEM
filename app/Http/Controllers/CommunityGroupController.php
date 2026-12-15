@@ -37,7 +37,7 @@ class CommunityGroupController extends Controller
 
         $joinedGroupIDs = [];
 
-        if (auth()->check() && !auth()->user()->is_admin) {
+        if (auth()->check() && auth()->user()->isParent()) {
             $joinedGroupIDs = CommunityGroup::whereHas('parents', function ($query) {
                 $query->where('users.id', auth()->id());
             })->pluck('groupID')->toArray();
@@ -53,7 +53,7 @@ class CommunityGroupController extends Controller
     public function show($groupID)
     {
         abort_unless(
-            auth()->check() && !auth()->user()->is_admin,
+            auth()->check() && auth()->user()->isParent(),
             403
         );
 
@@ -81,7 +81,7 @@ class CommunityGroupController extends Controller
     public function join($groupID)
     {
         abort_unless(
-            auth()->check() && !auth()->user()->is_admin,
+            auth()->check() && auth()->user()->isParent(),
             403
         );
 
@@ -96,7 +96,7 @@ class CommunityGroupController extends Controller
     public function leave($groupID)
     {
         abort_unless(
-            auth()->check() && !auth()->user()->is_admin,
+            auth()->check() && auth()->user()->isParent(),
             403
         );
 
@@ -111,7 +111,7 @@ class CommunityGroupController extends Controller
     public function storeMessage(Request $request, $groupID)
     {
         abort_unless(
-            auth()->check() && !auth()->user()->is_admin,
+            auth()->check() && auth()->user()->isParent(),
             403
         );
 
@@ -142,7 +142,7 @@ class CommunityGroupController extends Controller
     public function updateMessage(Request $request, $messageID)
     {
         abort_unless(
-            auth()->check() && !auth()->user()->is_admin,
+            auth()->check() && auth()->user()->isParent(),
             403
         );
 
@@ -170,7 +170,7 @@ class CommunityGroupController extends Controller
     public function destroyMessage($messageID)
     {
         abort_unless(
-            auth()->check() && !auth()->user()->is_admin,
+            auth()->check() && auth()->user()->isParent(),
             403
         );
 
