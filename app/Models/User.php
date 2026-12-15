@@ -21,8 +21,6 @@ use Laravel\Sanctum\HasApiTokens;
     'user_role',
     'phone',
     'organization',
-    'specialization',
-    'bio',
     'city',
     'relationship',
     'ngo_name',
