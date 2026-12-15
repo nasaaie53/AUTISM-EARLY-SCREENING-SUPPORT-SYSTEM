@@ -6,26 +6,28 @@ use App\Http\Controllers\LabNoteController;
 use App\Http\Controllers\LabPageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\CommunityGroupController;
 use App\Http\Controllers\SpecialEducationCentreController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root URL directly to Reporting & Analytics
+// Redirect root URL directly to Reporting & Analytics (Parent Interface)
 Route::redirect('/', '/reporting/parent');
 
-// Primary Module: Reporting & Analytics (Parent & NGO Interfaces + CRUD Comments)
-Route::get('/reporting', [ReportingController::class, 'index'])->name('reporting.index');
-Route::get('/reporting/parent', [ReportingController::class, 'parentDashboard'])->name('reporting.parent');
-Route::get('/reporting/ngo', [ReportingController::class, 'ngoDashboard'])->name('reporting.ngo');
-Route::get('/reporting/ngo/export-report', [ReportingController::class, 'exportReport'])->name('reporting.ngo.export');
-Route::get('/reporting/ngo/export-csv', [ReportingController::class, 'exportCsv'])->name('reporting.ngo.csv');
-Route::get('/reporting/export', [ReportingController::class, 'exportCsv'])->name('reporting.export');
+// Primary Module: Reporting & Analytics (Parent & NGO Interfaces)
+Route::prefix('reporting')->name('reporting.')->group(function () {
+    Route::get('/', [ReportingController::class, 'index'])->name('index');
+    Route::get('/parent', [ReportingController::class, 'parentDashboard'])->name('parent');
 
-// NGO Export Report Comment CRUD Routes
-Route::post('/reporting/ngo/comments', [ReportingController::class, 'storeComment'])->name('reporting.comments.store');
-Route::put('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'updateComment'])->name('reporting.comments.update');
-Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'destroyComment'])->name('reporting.comments.destroy');
+    // NGO Interface
+    Route::get('/ngo', [ReportingController::class, 'ngoDashboard'])->name('ngo');
+    Route::post('/ngo/comments', [ReportingController::class, 'storeReportComment'])->name('ngo.comments.store');
+    Route::put('/ngo/comments/{reportComment}', [ReportingController::class, 'updateReportComment'])->name('ngo.comments.update');
+    Route::delete('/ngo/comments/{reportComment}', [ReportingController::class, 'destroyReportComment'])->name('ngo.comments.destroy');
+    Route::get('/ngo/pdf', [ReportingController::class, 'extractPdf'])->name('ngo.pdf');
+    Route::get('/ngo/csv', [ReportingController::class, 'extractCsv'])->name('ngo.csv');
+});
 
 // Other 6 Modules (Navigation Buttons & Empty Placeholders)
 Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
@@ -39,7 +41,13 @@ Route::get('/special-education-centre/{centreID}/edit', [SpecialEducationCentreC
 Route::put('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'update'])->whereNumber('centreID')->name('centre.update');
 Route::delete('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'destroy'])->whereNumber('centreID')->name('centre.destroy');
 Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
-Route::get('/community-group', [ReportingController::class, 'placeholder'])->defaults('module', 'community')->name('community.index');
+Route::get('/community-group', [CommunityGroupController::class, 'index'])->name('community.index');
+Route::get('/community-group/{groupID}', [CommunityGroupController::class, 'show'])->whereNumber('groupID')->name('community.show');
+Route::post('/community-group/{groupID}/join', [CommunityGroupController::class, 'join'])->whereNumber('groupID')->name('community.join');
+Route::delete('/community-group/{groupID}/leave', [CommunityGroupController::class, 'leave'])->whereNumber('groupID')->name('community.leave');
+Route::post('/community-group/{groupID}/messages', [CommunityGroupController::class, 'storeMessage'])->whereNumber('groupID')->name('community.message.store');
+Route::put('/community-group/messages/{messageID}', [CommunityGroupController::class, 'updateMessage'])->whereNumber('messageID')->name('community.message.update');
+Route::delete('/community-group/messages/{messageID}', [CommunityGroupController::class, 'destroyMessage'])->whereNumber('messageID')->name('community.message.destroy');
 
 // Existing Auth Routes
 Route::middleware('guest')->group(function () {
