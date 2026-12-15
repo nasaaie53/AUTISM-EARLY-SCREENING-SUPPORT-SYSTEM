@@ -55,7 +55,7 @@ class Child extends Model
     /** e.g. "2 yrs 4 mo" – months matter for early screening. */
     public function getAgeLabelAttribute(): string
     {
-        if (!$this->date_of_birth) {
+        if (! $this->date_of_birth) {
             return 'Age unavailable';
         }
 
@@ -64,11 +64,11 @@ class Child extends Model
         $parts = [];
 
         if ($diff->y > 0) {
-            $parts[] = $diff->y . ' yr' . ($diff->y > 1 ? 's' : '');
+            $parts[] = $diff->y.' yr'.($diff->y > 1 ? 's' : '');
         }
 
         if ($diff->m > 0) {
-            $parts[] = $diff->m . ' mo';
+            $parts[] = $diff->m.' mo';
         }
 
         if (empty($parts)) {

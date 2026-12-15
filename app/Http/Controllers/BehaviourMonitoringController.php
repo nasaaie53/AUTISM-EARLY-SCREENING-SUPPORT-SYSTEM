@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Validation\Rule;
 use App\Models\BehaviourLog;
 use App\Models\Child;
 use App\Models\ObservationLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BehaviourMonitoringController extends Controller
@@ -26,11 +26,9 @@ class BehaviourMonitoringController extends Controller
             ->get();
 
         $logs = $this->logs()
-            ->when($request->filled('childID'), fn ($q) =>
-                $q->where('childID', $request->integer('childID'))
+            ->when($request->filled('childID'), fn ($q) => $q->where('childID', $request->integer('childID'))
             )
-            ->when($request->filled('type'), fn ($q) =>
-                $q->where('logType', (string) $request->string('type'))
+            ->when($request->filled('type'), fn ($q) => $q->where('logType', (string) $request->string('type'))
             )
             ->latest('logDate')
             ->latest('logTime')
@@ -51,8 +49,7 @@ class BehaviourMonitoringController extends Controller
 
         $possibleTriggers = $allLogs
             ->flatMap(fn ($log) => $log->observations)
-            ->flatMap(fn ($observation) =>
-                $observation->environmentalAntecedent ?? []
+            ->flatMap(fn ($observation) => $observation->environmentalAntecedent ?? []
             )
             ->filter()
             ->countBy()
@@ -127,7 +124,7 @@ class BehaviourMonitoringController extends Controller
 
         $data['observations'] = array_values(array_filter(
             $data['observations'],
-            fn ($item) => !empty($item['observedBehaviour'])
+            fn ($item) => ! empty($item['observedBehaviour'])
         ));
 
         if (empty($data['observations'])) {
@@ -175,12 +172,12 @@ class BehaviourMonitoringController extends Controller
 
         foreach (($data['evidence'] ?? []) as $file) {
             $files[] = $file->store(
-                'behaviour-evidence/' . $log->logID,
+                'behaviour-evidence/'.$log->logID,
                 'public'
             );
         }
 
-        if (!empty($files) && $log->observations()->exists()) {
+        if (! empty($files) && $log->observations()->exists()) {
             $log->observations()->first()->update([
                 'evidenceFile' => $files,
             ]);
@@ -222,7 +219,7 @@ class BehaviourMonitoringController extends Controller
         $log = BehaviourLog::create([
             'parentID' => auth()->id(),
             'childID' => $child->id,
-            'logName' => $data['incidentType'] . ' Incident',
+            'logName' => $data['incidentType'].' Incident',
             'logDate' => $data['logDate'],
             'logTime' => $data['logTime'],
             'logType' => $data['incidentType'],
@@ -234,7 +231,7 @@ class BehaviourMonitoringController extends Controller
 
         foreach (($data['evidence'] ?? []) as $file) {
             $files[] = $file->store(
-                'behaviour-evidence/' . $log->logID,
+                'behaviour-evidence/'.$log->logID,
                 'public'
             );
         }
@@ -299,7 +296,7 @@ class BehaviourMonitoringController extends Controller
 
             foreach (($item['evidence'] ?? []) as $file) {
                 $files[] = $file->store(
-                    'behaviour-evidence/' . $log->logID,
+                    'behaviour-evidence/'.$log->logID,
                     'public'
                 );
             }
@@ -307,11 +304,11 @@ class BehaviourMonitoringController extends Controller
             $log->observations()->create([
                 'developmentArea' => $item['developmentArea'],
                 'observedBehaviour' => [$item['observedBehaviour']],
-                'environmentalAntecedent' => !empty($item['environmentalAntecedent'])
+                'environmentalAntecedent' => ! empty($item['environmentalAntecedent'])
                     ? [$item['environmentalAntecedent']] : null,
                 'durationMinutes' => $item['durationMinutes'] ?? null,
                 'intensityLevel' => $item['intensityLevel'],
-                'reaction' => !empty($item['reaction']) ? [$item['reaction']] : null,
+                'reaction' => ! empty($item['reaction']) ? [$item['reaction']] : null,
                 'evidenceFile' => $files ?: null,
             ]);
         }
@@ -393,7 +390,7 @@ class BehaviourMonitoringController extends Controller
 
         foreach (($request->file('evidence') ?? []) as $file) {
             $files[] = $file->store(
-                'behaviour-evidence/' . $behaviourLog->logID,
+                'behaviour-evidence/'.$behaviourLog->logID,
                 'public'
             );
         }
@@ -401,11 +398,11 @@ class BehaviourMonitoringController extends Controller
         $behaviourLog->observations()->create([
             'developmentArea' => $data['developmentArea'],
             'observedBehaviour' => [$data['observedBehaviour']],
-            'environmentalAntecedent' => !empty($data['environmentalAntecedent'])
+            'environmentalAntecedent' => ! empty($data['environmentalAntecedent'])
                 ? [$data['environmentalAntecedent']] : null,
             'durationMinutes' => $data['durationMinutes'] ?? null,
             'intensityLevel' => $data['intensityLevel'],
-            'reaction' => !empty($data['reaction']) ? [$data['reaction']] : null,
+            'reaction' => ! empty($data['reaction']) ? [$data['reaction']] : null,
             'evidenceFile' => $files ?: null,
         ]);
 

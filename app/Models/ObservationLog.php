@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ObservationLog extends Model
 {
     protected $table = 'observation_logs';
+
     protected $primaryKey = 'observationID';
+
     protected $fillable = ['developmentArea', 'observedBehaviour', 'environmentalAntecedent', 'durationMinutes', 'intensityLevel', 'reaction', 'evidenceFile', 'logID'];
 
     protected function casts(): array

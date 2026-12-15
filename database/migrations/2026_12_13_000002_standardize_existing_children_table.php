@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('children')) {
+        if (! Schema::hasTable('children')) {
             return;
         }
 
@@ -66,7 +66,7 @@ return new class extends Migration
         ];
 
         foreach ($columns as $column => $definition) {
-            if (!Schema::hasColumn('children', $column)) {
+            if (! Schema::hasColumn('children', $column)) {
                 Schema::table('children', $definition);
             }
         }
@@ -79,6 +79,7 @@ return new class extends Migration
             Schema::table($table, function (Blueprint $blueprint) use ($column) {
                 $blueprint->dropForeign([$column]);
             });
+
             return;
         }
 
