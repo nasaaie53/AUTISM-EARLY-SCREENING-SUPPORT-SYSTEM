@@ -31,7 +31,7 @@ Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults(
 Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
 Route::get('/profile-management', [ReportingController::class, 'placeholder'])->defaults('module', 'profile')->name('profile.index');
 Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
-Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
+Route::redirect('/appointment-scheduling', '/appointments')->name('appointments.index'); // CHANGED: opens the real Appointment module
 Route::get('/community-group', [ReportingController::class, 'placeholder'])->defaults('module', 'community')->name('community.index');
 
 // Existing Auth Routes
@@ -48,7 +48,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
-    Route::get('/email/verify', fn () => view('auth.verify'))->name('verification.notice');
+    Route::get('/email/verify', fn() => view('auth.verify'))->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
 
@@ -87,3 +87,6 @@ Route::get('/lab/database', function () {
 })->name('lab.database');
 
 Route::resource('lab/notes', LabNoteController::class)->names('lab.notes');
+
+// ADDED: Appointment Schedule module (2.6) routes
+require __DIR__ . '/appointments.php';
