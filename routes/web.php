@@ -6,6 +6,7 @@ use App\Http\Controllers\LabNoteController;
 use App\Http\Controllers\LabPageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\SpecialEducationCentreController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -30,7 +31,13 @@ Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::c
 Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');
 Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
 Route::get('/profile-management', [ReportingController::class, 'placeholder'])->defaults('module', 'profile')->name('profile.index');
-Route::get('/special-education-centre', [ReportingController::class, 'placeholder'])->defaults('module', 'centre')->name('centre.index');
+Route::get('/special-education-centre', [SpecialEducationCentreController::class, 'index'])->name('centre.index');
+Route::get('/special-education-centre/create', [SpecialEducationCentreController::class, 'create'])->name('centre.create');
+Route::post('/special-education-centre', [SpecialEducationCentreController::class, 'store'])->name('centre.store');
+Route::get('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'show'])->whereNumber('centreID')->name('centre.show');
+Route::get('/special-education-centre/{centreID}/edit', [SpecialEducationCentreController::class, 'edit'])->whereNumber('centreID')->name('centre.edit');
+Route::put('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'update'])->whereNumber('centreID')->name('centre.update');
+Route::delete('/special-education-centre/{centreID}', [SpecialEducationCentreController::class, 'destroy'])->whereNumber('centreID')->name('centre.destroy');
 Route::get('/appointment-scheduling', [ReportingController::class, 'placeholder'])->defaults('module', 'appointments')->name('appointments.index');
 Route::get('/community-group', [ReportingController::class, 'placeholder'])->defaults('module', 'community')->name('community.index');
 
