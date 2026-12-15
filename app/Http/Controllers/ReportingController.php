@@ -244,8 +244,8 @@ class ReportingController extends Controller
         }
 
         $filename = $request->filled('report')
-            ? 'autismcare-' . strtolower($request->query('report')) . '.csv'
-            : 'autismcare-ngo-reports-' . now()->format('Ymd-His') . '.csv';
+            ? 'autismcare-'.strtolower($request->query('report')).'.csv'
+            : 'autismcare-ngo-reports-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($reports) {
             $handle = fopen('php://output', 'w');
@@ -295,6 +295,7 @@ class ReportingController extends Controller
         if (! Schema::hasTable('report_comments')) {
             return array_map(function (array $row) {
                 $row['comment'] = $row['default_comment'];
+
                 return $row;
             }, $reports);
         }
@@ -308,6 +309,7 @@ class ReportingController extends Controller
         return array_map(function (array $row) use ($savedComments) {
             $record = $savedComments->get($row['code']);
             $row['comment'] = $record ? $record->comment : $row['default_comment'];
+
             return $row;
         }, $reports);
     }

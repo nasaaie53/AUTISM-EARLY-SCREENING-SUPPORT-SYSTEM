@@ -129,4 +129,4 @@ Route::get('/lab/database', function () {
 Route::resource('lab/notes', LabNoteController::class)->names('lab.notes');
 
 // ADDED: Appointment Schedule module (2.6) routes
-require __DIR__ . '/appointments.php';
+require __DIR__.'/appointments.php';
