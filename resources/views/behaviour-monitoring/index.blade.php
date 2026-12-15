@@ -5,7 +5,15 @@
 <section class="page-section">
     <div class="page-heading" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
         <div><p class="eyebrow">PARENT / CAREGIVER</p><h1>Behaviour Monitoring</h1><p>Record daily observations and monitor your child's behavioural patterns.</p></div>
-        <a class="btn btn-primary" href="{{ route('behavior.create') }}">+ Add Behaviour Record</a>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <a class="btn btn-primary" href="{{ route('behavior.daily.create') }}">
+                + Daily Behaviour Observation
+            </a>
+
+            <a class="btn btn-outline" href="{{ route('behavior.incident.create') }}">
+                + Meltdown &amp; Tantrum Log
+            </a>
+    </div>
     </div>
     <div class="dashboard-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1.5rem 0">
         <article class="panel"><span class="muted">Total records</span><h2>{{ $logs->total() }}</h2></article>

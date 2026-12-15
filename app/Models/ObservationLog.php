@@ -13,7 +13,13 @@ class ObservationLog extends Model
 
     protected function casts(): array
     {
-        return ['durationMinutes' => 'integer', 'evidenceFile' => 'array'];
+        return [
+            'durationMinutes' => 'integer',
+            'evidenceFile' => 'array',
+            'observedBehaviour' => 'array',
+            'environmentalAntecedent' => 'array',
+            'reaction' => 'array',
+        ];
     }
 
     public function behaviourLog(): BelongsTo

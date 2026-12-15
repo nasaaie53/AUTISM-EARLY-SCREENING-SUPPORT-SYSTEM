@@ -32,9 +32,17 @@ Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults(
 
 // Behaviour Monitoring Module
 Route::middleware('auth')->prefix('behavior-monitoring')->name('behavior.')->group(function () {
+    
     Route::get('/', [BehaviourMonitoringController::class, 'index'])->name('index');
-    Route::get('/create', [BehaviourMonitoringController::class, 'create'])->name('create');
-    Route::post('/', [BehaviourMonitoringController::class, 'store'])->name('store');
+
+    // Daily Behaviour Observation
+    Route::get('/daily/create', [BehaviourMonitoringController::class, 'createDaily'])->name('daily.create');
+    Route::post('/daily', [BehaviourMonitoringController::class, 'storeDaily'])->name('daily.store');
+
+    // Meltdown & Tantrum Log
+    Route::get('/incident/create', [BehaviourMonitoringController::class, 'createIncident'])->name('incident.create');
+    Route::post('/incident', [BehaviourMonitoringController::class, 'storeIncident'])->name('incident.store');
+
 
     Route::get('/{behaviourLog}', [BehaviourMonitoringController::class, 'show'])->whereNumber('behaviourLog')->name('show');
     Route::get('/{behaviourLog}/edit', [BehaviourMonitoringController::class, 'edit'])->whereNumber('behaviourLog')->name('edit');

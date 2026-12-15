@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rule;
 use App\Models\BehaviourLog;
 use App\Models\Child;
 use App\Models\ObservationLog;
@@ -30,23 +31,211 @@ class BehaviourMonitoringController extends Controller
         $moodAverage = round((float) $allLogs->avg('moodRating'), 1);
         $incidentCount = $allLogs->whereIn('logType', ['Meltdown', 'Tantrum'])->count();
         $moodCounts = $allLogs->groupBy(fn ($log) => $log->logDate->format('Y-m'))->map(fn ($items) => round($items->avg('moodRating'), 1));
+        
         $possibleTriggers = $allLogs->flatMap(fn ($log) => $log->observations)
-            ->pluck('environmentalAntecedent')->filter()->countBy()->sortDesc()->take(5);
+            ->flatMap(fn ($observation) => $observation->environmentalAntecedent ?? [])
+            ->filter()
+            ->countBy()
+            ->sortDesc()
+            ->take(5);
+
 
         return view('behaviour-monitoring.index', compact('children', 'logs', 'moodAverage', 'incidentCount', 'moodCounts', 'possibleTriggers'));
     }
 
-    public function create(): View
+    
+    public function createDaily(): View
     {
-        $children = Child::where('parentID', auth()->id())->orderBy('childName')->get();
-        abort_if($children->isEmpty(), 403, 'Add a child profile before creating a behaviour log.');
-        return view('behaviour-monitoring.create', compact('children'));
+        $children = Child::where('parentID', auth()->id())
+            ->orderBy('childName')
+            ->get();
+
+        abort_if(
+            $children->isEmpty(),
+            403,
+            'Add a child profile before creating a daily observation.'
+        );
+
+        return view('behaviour-monitoring.daily-create', compact('children'));
     }
+
+
+    public function createIncident(): View
+    {
+        $children = Child::where('parentID', auth()->id())
+            ->orderBy('childName')
+            ->get();
+
+        abort_if(
+            $children->isEmpty(),
+            403,
+            'Add a child profile before creating an incident log.'
+        );
+
+        return view('behaviour-monitoring.incident-create', compact('children'));
+    }
+
+
+    public function storeDaily(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'childID' => [
+                'required',
+                'integer',
+                Rule::exists('children', 'childID')
+                    ->where('parentID', auth()->id()),
+            ],
+            'logDate' => ['required', 'date'],
+            'logTime' => ['required', 'date_format:H:i'],
+            'mood' => ['required', 'in:Good,Neutral,Difficult'],
+            'notes' => ['nullable', 'string', 'max:500'],
+
+            'observations' => ['required', 'array'],
+            'observations.*.developmentArea' => ['required', 'string', 'max:100'],
+            'observations.*.observedBehaviour' => ['nullable', 'array'],
+            'observations.*.observedBehaviour.*' => ['required', 'string', 'max:100'],
+            'observations.*.environmentalAntecedent' => ['nullable', 'array'],
+            'observations.*.environmentalAntecedent.*' => ['string', 'max:100'],
+            'observations.*.reaction' => ['nullable', 'array'],
+            'observations.*.reaction.*' => ['string', 'max:100'],
+            'evidence' => ['nullable', 'array'],
+            'evidence.*' => ['file', 'max:5120', 'mimes:jpg,jpeg,png,pdf'],
+        ]);
+
+        $data['observations'] = array_values(array_filter(
+            $data['observations'],
+            fn ($item) => !empty($item['observedBehaviour'])
+        ));
+
+        if (empty($data['observations'])) {
+            return back()
+                ->withErrors(['observations' => 'Please select at least one behaviour.'])
+                ->withInput();
+        }
+
+        $child = Child::where('parentID', auth()->id())
+            ->where('childID', $data['childID'])
+            ->firstOrFail();
+
+        $moodRating = match ($data['mood']) {
+            'Good' => 5,
+            'Neutral' => 3,
+            'Difficult' => 1,
+        };
+
+        $log = BehaviourLog::create([
+            'parentID' => auth()->id(),
+            'childID' => $child->childID,
+            'logName' => 'Daily Behaviour Observation',
+            'logDate' => $data['logDate'],
+            'logTime' => $data['logTime'],
+            'logType' => 'Other',
+            'moodRating' => $moodRating,
+            'notes' => $data['notes'] ?? null,
+        ]);
+
+        foreach ($data['observations'] as $item) {
+            $log->observations()->create([
+                'developmentArea' => $item['developmentArea'],
+                'observedBehaviour' => $item['observedBehaviour'],
+                'environmentalAntecedent' => $item['environmentalAntecedent'] ?? null,
+                'reaction' => $item['reaction'] ?? null,
+                'durationMinutes' => null,
+                'intensityLevel' => 'Not applicable',
+                'evidenceFile' => null,
+            ]);
+        }
+
+        $files = [];
+
+        foreach (($data['evidence'] ?? []) as $file) {
+            $files[] = $file->store('behaviour-evidence/'.$log->logID, 'public');
+        }
+
+        if (!empty($files) && $log->observations()->exists()) {
+            $log->observations()->first()->update([
+                'evidenceFile' => $files,
+            ]);
+        }
+
+        return to_route('behavior.index')
+            ->with('status', 'Daily behaviour observation saved successfully.');
+    }
+
+
+    public function storeIncident(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'childID' => [
+                'required',
+                'integer',
+                Rule::exists('children', 'childID')
+                    ->where('parentID', auth()->id()),
+            ],
+            'incidentType' => ['required', 'in:Meltdown,Tantrum'],
+            'logDate' => ['required', 'date'],
+            'logTime' => ['required', 'date_format:H:i'],
+            'triggers' => ['nullable', 'array'],
+            'triggers.*' => ['string', 'max:100'],
+            'observedBehaviours' => ['required', 'array', 'min:1'],
+            'observedBehaviours.*' => ['required', 'string', 'max:100'],
+            'severity' => ['required', 'in:Low,Moderate,High'],
+            'durationMinutes' => ['required', 'integer', 'min:0'],
+            'reactions' => ['nullable', 'array'],
+            'reactions.*' => ['string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'evidence' => ['nullable', 'array'],
+            'evidence.*' => ['file', 'max:5120', 'mimes:jpg,jpeg,png,pdf'],
+        ]);
+
+        $child = Child::where('parentID', auth()->id())
+            ->where('childID', $data['childID'])
+            ->firstOrFail();
+
+        $log = BehaviourLog::create([
+            'parentID' => auth()->id(),
+            'childID' => $child->childID,
+            'logName' => $data['incidentType'] . ' Incident',
+            'logDate' => $data['logDate'],
+            'logTime' => $data['logTime'],
+            'logType' => $data['incidentType'],
+            'moodRating' => 3,
+            'notes' => $data['description'] ?? null,
+        ]);
+
+        $files = [];
+
+        foreach (($data['evidence'] ?? []) as $file) {
+            $files[] = $file->store(
+                'behaviour-evidence/' . $log->logID,
+                'public'
+            );
+        }
+
+        $log->observations()->create([
+            'developmentArea' => 'Incident',
+            'observedBehaviour' => $data['observedBehaviours'],
+            'environmentalAntecedent' => $data['triggers'] ?? null,
+            'durationMinutes' => $data['durationMinutes'],
+            'intensityLevel' => $data['severity'],
+            'reaction' => $data['reactions'] ?? null,
+            'evidenceFile' => $files ?: null,
+        ]);
+
+        return to_route('behavior.index')
+            ->with('status', 'Incident log saved successfully.');
+    }
+
 
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'childID' => ['required', 'integer', 'exists:children,childID'],
+            'childID' => [
+                'required',
+                'integer',
+                Rule::exists('children', 'childID')
+                    ->where('parentID', auth()->id()),
+            ],
             'logName' => ['required', 'string', 'max:100'],
             'logDate' => ['required', 'date'],
             'logTime' => ['required', 'date_format:H:i'],
