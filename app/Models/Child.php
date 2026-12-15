@@ -16,6 +16,10 @@ class Child extends Model
         'date_of_birth',
         'gender',
         'notes',
+        'age',
+        'guardian_name',
+        'support_level',
+        'risk_status',
     ];
 
     protected function casts(): array
@@ -33,6 +37,16 @@ class Child extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(AnalyticsReport::class);
+    }
+
+    public function behaviorLogs(): HasMany
+    {
+        return $this->hasMany(BehaviorLog::class);
     }
 
     /** e.g. "2 yrs 4 mo" – months matter for early screening. */
