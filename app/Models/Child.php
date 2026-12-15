@@ -16,10 +16,6 @@ class Child extends Model
         'date_of_birth',
         'gender',
         'notes',
-        'age',
-        'guardian_name',
-        'support_level',
-        'risk_status',
     ];
 
     protected function casts(): array
@@ -56,6 +52,7 @@ class Child extends Model
         return $this->hasMany(BehaviourLog::class, 'childID', 'id');
     }
 
+    /** e.g. "2 yrs 4 mo" – months matter for early screening. */
     public function getAgeLabelAttribute(): string
     {
         if (!$this->date_of_birth) {
@@ -70,7 +67,13 @@ class Child extends Model
             $parts[] = $diff->y . ' yr' . ($diff->y > 1 ? 's' : '');
         }
 
-        $parts[] = $diff->m . ' mo';
+        if ($diff->m > 0) {
+            $parts[] = $diff->m . ' mo';
+        }
+
+        if (empty($parts)) {
+            $parts[] = 'Under 1 mo';
+        }
 
         return implode(' ', $parts);
     }

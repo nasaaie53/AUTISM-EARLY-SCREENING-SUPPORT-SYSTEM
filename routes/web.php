@@ -9,6 +9,7 @@ use App\Http\Controllers\LabPageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\ScreeningController;
 use App\Http\Controllers\SpecialEducationCentreController;
 use App\Models\Post;
 use App\Models\User;
@@ -85,6 +86,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/ngo/csv', [ReportingController::class, 'extractCsv'])->name('ngo.csv');
     });
 
+    // Module 2: Autism Screening (M-CHAT-R Assessment & Reports)
+    Route::get('/screening', [ScreeningController::class, 'index'])->name('screening.index');
+    Route::get('/screening/create', [ScreeningController::class, 'create'])->name('screening.create');
+    Route::post('/screening', [ScreeningController::class, 'store'])->name('screening.store');
+    Route::get('/screening/{screening}', [ScreeningController::class, 'show'])->name('screening.show');
+    Route::get('/screening/{screening}/edit', [ScreeningController::class, 'edit'])->name('screening.edit');
+    Route::put('/screening/{screening}', [ScreeningController::class, 'update'])->name('screening.update');
+    Route::delete('/screening/{screening}', [ScreeningController::class, 'destroy'])->name('screening.destroy');
+
     // Module 4: User Profile Management (Parent & NGO Profile + Child CRUD)
     Route::get('/profile-management', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile-management/account', [ProfileController::class, 'updateAccount'])->name('profile.account.update');
@@ -116,10 +126,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/community-group/messages/{messageID}', [CommunityGroupController::class, 'updateMessage'])->whereNumber('messageID')->name('community.message.update');
     Route::delete('/community-group/messages/{messageID}', [CommunityGroupController::class, 'destroyMessage'])->whereNumber('messageID')->name('community.message.destroy');
 
-    // Remaining Placeholder Module (Screening)
-    Route::get('/screening', [ReportingController::class, 'placeholder'])
-        ->defaults('module', 'screening')
-        ->name('screening.index');
 
     // Posts Resource
     Route::get('/posts/{post}/attachment', [PostController::class, 'attachment'])->name('posts.attachment');

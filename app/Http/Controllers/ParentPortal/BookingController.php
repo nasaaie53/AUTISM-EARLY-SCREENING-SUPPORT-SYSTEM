@@ -14,9 +14,7 @@ use Illuminate\View\View;
 
 class BookingController extends Controller
 {
-    public function __construct(private AppointmentService $appointments)
-    {
-    }
+    public function __construct(private AppointmentService $appointments) {}
 
     /** Browse NGOs and their open slots (Doccure-style "search & book"). */
     public function index(Request $request): View

@@ -63,8 +63,8 @@ class SlotController extends Controller
             }
 
             $dateString = $day->toDateString();
-            $cursor = Carbon::parse($dateString . ' ' . $data['start_time']);
-            $limit = Carbon::parse($dateString . ' ' . $data['end_time']);
+            $cursor = Carbon::parse($dateString.' '.$data['start_time']);
+            $limit = Carbon::parse($dateString.' '.$data['end_time']);
 
             while ($cursor->copy()->addMinutes($duration)->lte($limit)) {
                 if ($cursor->isPast()) {

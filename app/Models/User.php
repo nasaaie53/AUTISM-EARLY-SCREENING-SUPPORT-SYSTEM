@@ -21,8 +21,6 @@ use Laravel\Sanctum\HasApiTokens;
     'user_role',
     'phone',
     'organization',
-    'specialization',
-    'bio',
     'city',
     'relationship',
     'ngo_name',
@@ -34,7 +32,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, HasAppointmentFeatures;
+    use HasApiTokens, HasAppointmentFeatures, HasFactory, Notifiable;
 
     public function posts(): HasMany
     {

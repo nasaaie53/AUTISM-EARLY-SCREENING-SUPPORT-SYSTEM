@@ -8,16 +8,25 @@
         <div>
             <span class="hero-tag">Special Education Centre</span>
 
-            <h1>Find Special Education Centres</h1>
+            @if (auth()->check() && auth()->user()->isNgo())
+                <h1>Manage Special Education Centres</h1>
 
-            <p>
-                Explore special education centres and find suitable
-                support services for your child.
-            </p>
+                <p>
+                    Manage special education centre records and provide
+                    updated information about available support services.
+                </p>
+            @else
+                <h1>Find Special Education Centres</h1>
+
+                <p>
+                    Explore special education centres and find suitable
+                    support services for your child.
+                </p>
+            @endif
         </div>
 
         @auth
-            @if (auth()->user()->is_admin)
+            @if (auth()->user()->isNgo())
                 <div class="hero-actions">
                     <a href="{{ route('centre.create') }}"
                        class="btn btn-primary">
@@ -80,7 +89,11 @@
     <section class="section-block">
 
         <div class="section-heading">
-            <h2>Available Centres</h2>
+            @if (auth()->check() && auth()->user()->isNgo())
+                <h2>Centre Records</h2>
+            @else
+                <h2>Available Centres</h2>
+            @endif
 
             <p>{{ $centres->count() }} centre(s) found</p>
         </div>
@@ -134,7 +147,7 @@
                             </a>
 
                             @auth
-                                @if (auth()->user()->is_admin && $centre->ngoID == auth()->id())
+                                @if (auth()->user()->isNgo())
 
                                     <a href="{{ route('centre.edit', $centre->centreID) }}"
                                        class="btn btn-outline">
