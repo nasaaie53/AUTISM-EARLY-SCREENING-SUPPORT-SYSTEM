@@ -7,51 +7,11 @@
     <div>
         <span class="hero-tag">Module 2 · Early Autism Screening</span>
         <h1>M-CHAT-R Developmental Screening</h1>
-        <p>Modified Checklist for Autism in Toddlers, Revised (M-CHAT-R). Complete the 20-item parent questionnaire to assess developmental risk and review screening history.</p>
+        <p>Complete the 20 questionnaire to assess developmental risk and review screening history.</p>
     </div>
     <div class="hero-actions">
         <a href="{{ route('screening.create') }}" class="btn btn-primary">+ Start New Screening</a>
         <a href="{{ route('reporting.parent') }}" class="btn btn-outline">View Analytics Dashboard</a>
-    </div>
-</section>
-
-<section class="kpi-grid">
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-label">Total Screenings</span>
-            <span class="kpi-trend up">M-CHAT-R</span>
-        </div>
-        <div class="kpi-value">{{ $screenings->count() }}</div>
-        <div class="kpi-sub">Completed developmental assessments</div>
-    </div>
-
-    <div class="kpi-card accent-teal">
-        <div class="kpi-top">
-            <span class="kpi-label">Latest Score</span>
-            <span class="kpi-trend up">0–20 Scale</span>
-        </div>
-        <div class="kpi-value">{{ $latestScreening ? $latestScreening->total_score . ' / 20' : '—' }}</div>
-        <div class="kpi-sub">{{ $latestScreening ? $latestScreening->child_name : 'No assessment recorded yet' }}</div>
-    </div>
-
-    <div class="kpi-card accent-indigo">
-        <div class="kpi-top">
-            <span class="kpi-label">Latest Risk Level</span>
-            <span class="kpi-trend {{ $latestScreening && $latestScreening->risk_level === 'Low Risk' ? 'up' : 'down' }}">
-                Clinical Tier
-            </span>
-        </div>
-        <div class="kpi-value" style="font-size:1.45rem;">{{ $latestScreening ? $latestScreening->risk_level : 'Pending' }}</div>
-        <div class="kpi-sub">Low (0–2) · Medium (3–7) · High (8–20)</div>
-    </div>
-
-    <div class="kpi-card accent-amber">
-        <div class="kpi-top">
-            <span class="kpi-label">High / Medium Risk</span>
-            <span class="kpi-trend down">Follow-up</span>
-        </div>
-        <div class="kpi-value">{{ $screenings->whereIn('risk_level', ['Medium Risk', 'High Risk'])->count() }}</div>
-        <div class="kpi-sub">Assessments flagged for specialist review</div>
     </div>
 </section>
 
@@ -130,6 +90,7 @@
                             <td>
                                 <div class="comment-crud-btns">
                                     <a href="{{ route('screening.show', $item) }}" class="btn-mini btn-mini-edit">View Report</a>
+                                    <a href="{{ route('screening.edit', $item) }}" class="btn-mini btn-mini-edit">Edit</a>
                                     <form action="{{ route('screening.destroy', $item) }}" method="POST" style="margin:0;" onsubmit="return confirm('Delete screening record {{ $item->screening_code }}?');">
                                         @csrf
                                         @method('DELETE')
