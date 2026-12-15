@@ -12,8 +12,9 @@ class SpecialEducationCentreSeeder extends Seeder
     {
         $ngo = User::where('user_role', 'ngo')->first();
 
-        if (!$ngo) {
+        if (! $ngo) {
             $this->command->warn('No NGO account found. Centre seeding skipped.');
+
             return;
         }
 

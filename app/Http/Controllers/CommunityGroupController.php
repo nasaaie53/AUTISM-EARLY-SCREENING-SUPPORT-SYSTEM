@@ -16,7 +16,7 @@ class CommunityGroupController extends Controller
             $query->where(
                 'groupName',
                 'like',
-                '%' . $request->input('search') . '%'
+                '%'.$request->input('search').'%'
             );
         }
 

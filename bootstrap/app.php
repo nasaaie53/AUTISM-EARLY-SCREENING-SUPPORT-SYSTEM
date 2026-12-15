@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('auth.login'));
-        $middleware->redirectUsersTo(fn () => route('posts.index'));
+        $middleware->redirectUsersTo(fn () => route('profile.index'));
         $middleware->alias(['abilities' => CheckAbilities::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

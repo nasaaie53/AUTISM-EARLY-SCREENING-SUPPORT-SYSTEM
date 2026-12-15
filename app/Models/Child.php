@@ -56,10 +56,10 @@ class Child extends Model
         $parts = [];
 
         if ($diff->y > 0) {
-            $parts[] = $diff->y . ' yr' . ($diff->y > 1 ? 's' : '');
+            $parts[] = $diff->y.' yr'.($diff->y > 1 ? 's' : '');
         }
 
-        $parts[] = $diff->m . ' mo';
+        $parts[] = $diff->m.' mo';
 
         return implode(' ', $parts);
     }

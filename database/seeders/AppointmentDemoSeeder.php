@@ -24,6 +24,7 @@ class AppointmentDemoSeeder extends Seeder
         // helper: demo users count as verified, since the team's User model implements MustVerifyEmail
         $verified = function (User $user): User {
             $user->forceFill(['email_verified_at' => now()])->save();
+
             return $user;
         };
 
@@ -90,7 +91,7 @@ class AppointmentDemoSeeder extends Seeder
             if (! $day->isWeekend()) {
                 foreach ([$ngo1, $ngo2] as $ngo) {
                     foreach (['09:00', '09:30', '10:00', '10:30', '14:00', '14:30', '15:00', '15:30'] as $start) {
-                        $startAt = Carbon::parse($day->toDateString() . ' ' . $start);
+                        $startAt = Carbon::parse($day->toDateString().' '.$start);
 
                         AvailabilitySlot::firstOrCreate(
                             [

@@ -2,115 +2,194 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SpecialEducationCentre;
+use App\Models\CommunityGroup;
+use App\Models\GroupMessage;
 use Illuminate\Http\Request;
 
-class SpecialEducationCentreController extends Controller
+class CommunityGroupController extends Controller
 {
     public function index(Request $request)
     {
-        $query = SpecialEducationCentre::query();
+        $query = CommunityGroup::query();
 
-        // Search by centre name or location
         if ($request->filled('search')) {
-            $search = $request->input('search');
-
-            $query->where(function ($q) use ($search) {
-                $q->where('centreName', 'like', '%' . $search . '%')
-                    ->orWhere('centreAddress', 'like', '%' . $search . '%');
-            });
+            $query->where(
+                'groupName',
+                'like',
+                '%'.$request->input('search').'%'
+            );
         }
 
-        // Filter by centre type
-        if ($request->filled('centreType')) {
-            $query->where('centreType', $request->input('centreType'));
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
         }
 
-        $centres = $query->orderBy('centreName')->get();
+        $groups = $query->withCount('parents')
+            ->orderBy('groupID')
+            ->get();
 
-        return view('centres.index', compact('centres'));
+        $categories = [
+            'Diagnosis Support',
+            'Sensory Tips',
+            'School & Edu',
+            'Local Meetups',
+        ];
+
+        $joinedGroupIDs = [];
+
+        if (auth()->check() && auth()->user()->isParent()) {
+            $joinedGroupIDs = CommunityGroup::whereHas('parents', function ($query) {
+                $query->where('users.id', auth()->id());
+            })->pluck('groupID')->toArray();
+        }
+
+        return view('community.index', compact(
+            'groups',
+            'categories',
+            'joinedGroupIDs'
+        ));
     }
 
-    public function show($centreID)
+    public function show($groupID)
     {
-        $centre = SpecialEducationCentre::findOrFail($centreID);
+        abort_unless(
+            auth()->check() && auth()->user()->isParent(),
+            403
+        );
 
-        return view('centres.show', compact('centre'));
+        $group = CommunityGroup::findOrFail($groupID);
+
+        abort_unless(
+            $group->parents()
+                ->where('users.id', auth()->id())
+                ->exists(),
+            403
+        );
+
+        $messages = $group->messages()
+            ->with('parent')
+            ->orderBy('messageDateTime')
+            ->orderBy('messageID')
+            ->get();
+
+        return view('community.show', compact(
+            'group',
+            'messages'
+        ));
     }
 
-    public function create()
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+    public function join($groupID)
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->isParent(),
+            403
+        );
 
-    return view('centres.create');
-}
+        $group = CommunityGroup::findOrFail($groupID);
 
-public function store(Request $request)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+        $group->parents()->syncWithoutDetaching([auth()->id()]);
 
-    $validated = $request->validate([
-        'centreName' => 'required|string|max:255',
-        'centreAddress' => 'required|string',
-        'contactNumber' => 'required|string|max:20',
-        'emailAddress' => 'required|email|max:255',
-        'centreType' => 'required|in:Public,Private',
-        'services' => 'required|string',
-    ]);
+        return redirect()->route('community.index')
+            ->with('status', 'You have successfully joined the group.');
+    }
 
-    $validated['ngoID'] = auth()->id();
+    public function leave($groupID)
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->isParent(),
+            403
+        );
 
-    SpecialEducationCentre::create($validated);
+        $group = CommunityGroup::findOrFail($groupID);
 
-    return redirect()->route('centre.index')
-        ->with('status', 'Special education centre added successfully.');
-}
+        $group->parents()->detach(auth()->id());
 
-public function edit($centreID)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+        return redirect()->route('community.index')
+            ->with('status', 'You have successfully left the group.');
+    }
 
-    $centre = SpecialEducationCentre::findOrFail($centreID);
+    public function storeMessage(Request $request, $groupID)
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->isParent(),
+            403
+        );
 
-    abort_unless($centre->ngoID == auth()->id(), 403);
+        $group = CommunityGroup::findOrFail($groupID);
 
-    return view('centres.edit', compact('centre'));
-}
+        abort_unless(
+            $group->parents()
+                ->where('users.id', auth()->id())
+                ->exists(),
+            403
+        );
 
-public function update(Request $request, $centreID)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+        $validated = $request->validate([
+            'messageContent' => 'required|string|max:2000',
+        ]);
 
-    $centre = SpecialEducationCentre::findOrFail($centreID);
+        GroupMessage::create([
+            'parentID' => auth()->id(),
+            'groupID' => $groupID,
+            'messageContent' => $validated['messageContent'],
+            'messageDateTime' => now(),
+        ]);
 
-    abort_unless($centre->ngoID == auth()->id(), 403);
+        return redirect()->route('community.show', $groupID)
+            ->with('status', 'Message sent successfully.');
+    }
 
-    $validated = $request->validate([
-        'centreName' => 'required|string|max:255',
-        'centreAddress' => 'required|string',
-        'contactNumber' => 'required|string|max:20',
-        'emailAddress' => 'required|email|max:255',
-        'centreType' => 'required|in:Public,Private',
-        'services' => 'required|string',
-    ]);
+    public function updateMessage(Request $request, $messageID)
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->isParent(),
+            403
+        );
 
-    $centre->update($validated);
+        $message = GroupMessage::findOrFail($messageID);
 
-    return redirect()->route('centre.index')
-        ->with('status', 'Special education centre updated successfully.');
-}
+        abort_unless($message->parentID == auth()->id(), 403);
 
-public function destroy($centreID)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+        abort_unless(
+            $message->group->parents()
+                ->where('users.id', auth()->id())
+                ->exists(),
+            403
+        );
 
-    $centre = SpecialEducationCentre::findOrFail($centreID);
+        $validated = $request->validate([
+            'messageContent' => 'required|string|max:2000',
+        ]);
 
-    abort_unless($centre->ngoID == auth()->id(), 403);
+        $message->update($validated);
 
-    $centre->delete();
+        return redirect()->route('community.show', $message->groupID)
+            ->with('status', 'Message updated successfully.');
+    }
 
-    return redirect()->route('centre.index')
-        ->with('status', 'Special education centre deleted successfully.');
-}
+    public function destroyMessage($messageID)
+    {
+        abort_unless(
+            auth()->check() && auth()->user()->isParent(),
+            403
+        );
+
+        $message = GroupMessage::findOrFail($messageID);
+
+        abort_unless($message->parentID == auth()->id(), 403);
+
+        abort_unless(
+            $message->group->parents()
+                ->where('users.id', auth()->id())
+                ->exists(),
+            403
+        );
+
+        $groupID = $message->groupID;
+
+        $message->delete();
+
+        return redirect()->route('community.show', $groupID)
+            ->with('status', 'Message deleted successfully.');
+    }
 }

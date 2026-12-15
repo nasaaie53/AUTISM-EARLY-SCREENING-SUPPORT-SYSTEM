@@ -10,9 +10,13 @@ use Illuminate\Support\Str;
 class Appointment extends Model
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_CONFIRMED = 'confirmed';
+
     public const STATUS_DECLINED = 'declined';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_COMPLETED = 'completed';
 
     public const TYPES = [
@@ -39,7 +43,7 @@ class Appointment extends Model
         static::creating(function (Appointment $appointment) {
             if (empty($appointment->reference)) {
                 do {
-                    $reference = 'APT-' . strtoupper(Str::random(6));
+                    $reference = 'APT-'.strtoupper(Str::random(6));
                 } while (static::where('reference', $reference)->exists());
 
                 $appointment->reference = $reference;

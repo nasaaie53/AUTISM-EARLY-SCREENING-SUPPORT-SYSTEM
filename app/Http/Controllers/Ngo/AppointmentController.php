@@ -13,9 +13,7 @@ class AppointmentController extends Controller
 {
     private const FILTERS = ['pending', 'confirmed', 'completed', 'cancelled', 'all'];
 
-    public function __construct(private AppointmentService $appointments)
-    {
-    }
+    public function __construct(private AppointmentService $appointments) {}
 
     public function index(Request $request): View
     {
