@@ -109,9 +109,9 @@ class ProfileController extends Controller
             $user->childProfiles()->update(['is_primary' => false]);
         }
 
-        $code = 'CHD-' . date('Y') . '-' . str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
+        $code = 'CHD-'.date('Y').'-'.str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
         while (ChildProfile::where('child_code', $code)->exists()) {
-            $code = 'CHD-' . date('Y') . '-' . Str::upper(Str::random(4));
+            $code = 'CHD-'.date('Y').'-'.Str::upper(Str::random(4));
         }
 
         $user->childProfiles()->create([

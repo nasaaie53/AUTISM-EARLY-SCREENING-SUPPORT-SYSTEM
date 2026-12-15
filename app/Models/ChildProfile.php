@@ -47,6 +47,7 @@ class ChildProfile extends Model
 
         if ($years < 2) {
             $totalMonths = (int) $this->date_of_birth->diffInMonths(Carbon::now());
+
             return "{$totalMonths} months old";
         }
 

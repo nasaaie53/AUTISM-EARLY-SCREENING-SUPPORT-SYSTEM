@@ -283,7 +283,8 @@ class ReportingAnalyticsService
 
             if ($search !== null && trim($search) !== '') {
                 $needle = mb_strtolower(trim($search));
-                $haystack = mb_strtolower($row['code'] . ' ' . $row['child_name'] . ' ' . $row['module'] . ' ' . $row['summary']);
+                $haystack = mb_strtolower($row['code'].' '.$row['child_name'].' '.$row['module'].' '.$row['summary']);
+
                 return str_contains($haystack, $needle);
             }
 

@@ -40,7 +40,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('profile.index'))
-            ->with('status', 'Welcome back, ' . Auth::user()->name . '!');
+            ->with('status', 'Welcome back, '.Auth::user()->name.'!');
     }
 
     public function register()
