@@ -12,21 +12,22 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root URL directly to Reporting & Analytics
+// Redirect root URL directly to Reporting & Analytics (Parent Interface)
 Route::redirect('/', '/reporting/parent');
 
-// Primary Module: Reporting & Analytics (Parent & NGO Interfaces + CRUD Comments)
-Route::get('/reporting', [ReportingController::class, 'index'])->name('reporting.index');
-Route::get('/reporting/parent', [ReportingController::class, 'parentDashboard'])->name('reporting.parent');
-Route::get('/reporting/ngo', [ReportingController::class, 'ngoDashboard'])->name('reporting.ngo');
-Route::get('/reporting/ngo/export-report', [ReportingController::class, 'exportReport'])->name('reporting.ngo.export');
-Route::get('/reporting/ngo/export-csv', [ReportingController::class, 'exportCsv'])->name('reporting.ngo.csv');
-Route::get('/reporting/export', [ReportingController::class, 'exportCsv'])->name('reporting.export');
+// Primary Module: Reporting & Analytics (Parent & NGO Interfaces)
+Route::prefix('reporting')->name('reporting.')->group(function () {
+    Route::get('/', [ReportingController::class, 'index'])->name('index');
+    Route::get('/parent', [ReportingController::class, 'parentDashboard'])->name('parent');
 
-// NGO Export Report Comment CRUD Routes
-Route::post('/reporting/ngo/comments', [ReportingController::class, 'storeComment'])->name('reporting.comments.store');
-Route::put('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'updateComment'])->name('reporting.comments.update');
-Route::delete('/reporting/ngo/comments/{reportComment}', [ReportingController::class, 'destroyComment'])->name('reporting.comments.destroy');
+    // NGO Interface
+    Route::get('/ngo', [ReportingController::class, 'ngoDashboard'])->name('ngo');
+    Route::post('/ngo/comments', [ReportingController::class, 'storeReportComment'])->name('ngo.comments.store');
+    Route::put('/ngo/comments/{reportComment}', [ReportingController::class, 'updateReportComment'])->name('ngo.comments.update');
+    Route::delete('/ngo/comments/{reportComment}', [ReportingController::class, 'destroyReportComment'])->name('ngo.comments.destroy');
+    Route::get('/ngo/pdf', [ReportingController::class, 'extractPdf'])->name('ngo.pdf');
+    Route::get('/ngo/csv', [ReportingController::class, 'extractCsv'])->name('ngo.csv');
+});
 
 // Other 6 Modules (Navigation Buttons & Empty Placeholders)
 Route::get('/screening', [ReportingController::class, 'placeholder'])->defaults('module', 'screening')->name('screening.index');

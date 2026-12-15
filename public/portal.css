@@ -920,3 +920,216 @@ a {
         padding: 0 !important;
     }
 }
+
+/* 3-Column KPI Grid untuk NGO Dashboard */
+.kpi-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .kpi-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Recent Activity List (Parent Interface) */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.activity-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.activity-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.3rem;
+}
+
+.activity-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.activity-date {
+    font-size: 0.82rem;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.badge-secondary {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* Inline Comment & Table Actions (NGO Recent Reports) */
+.inline-comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.inline-comment-form input[type="text"] {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+.inline-comment-actions,
+.table-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.btn-sm {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.alert-success-banner {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.period-select {
+    padding: 0.55rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-weight: 600;
+}
+
+/* Malaysia High-Risk Alert Map */
+.malaysia-map-wrapper {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 1.25rem;
+    align-items: center;
+}
+
+.malaysia-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    border: 1px solid #dbeafe;
+}
+
+.pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: alertPulse 1.8s ease-out infinite;
+}
+
+@keyframes alertPulse {
+    0% { transform: scale(0.85); opacity: 0.9; }
+    70% { transform: scale(1.45); opacity: 0.15; }
+    100% { transform: scale(0.85); opacity: 0.9; }
+}
+
+.malaysia-alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.alert-list-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    color: #991b1b;
+    margin-bottom: 0.25rem;
+}
+
+.red-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #dc2626;
+    display: inline-block;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+}
+
+.alert-state-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+}
+
+.alert-state-sub {
+    font-size: 0.78rem;
+    color: #7f1d1d;
+    margin-top: 0.15rem;
+}
+
+.child-link {
+    color: #0e82fd;
+    text-decoration: none;
+}
+
+.child-link:hover {
+    text-decoration: underline;
+}
+
+.child-comment-box {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.child-comment-box input[type="text"] {
+    flex: 1;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+}
+
+@media (max-width: 960px) {
+    .malaysia-map-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .child-comment-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.alert-state-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
