@@ -147,7 +147,7 @@
                             </a>
 
                             @auth
-                                @if (auth()->user()->isNgo() && $centre->ngoID == auth()->id())
+                                @if (auth()->user()->isNgo())
 
                                     <a href="{{ route('centre.edit', $centre->centreID) }}"
                                        class="btn btn-outline">
