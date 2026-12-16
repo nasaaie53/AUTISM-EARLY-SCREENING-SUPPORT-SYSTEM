@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class AvailabilitySlot extends Model
 {
     public const STATUS_OPEN = 'open';
+
     public const STATUS_BOOKED = 'booked';
 
     public const MODES = [
@@ -66,17 +67,17 @@ class AvailabilitySlot extends Model
 
     public function getStartsAtAttribute(): Carbon
     {
-        return Carbon::parse($this->dateKey() . ' ' . $this->start_time);
+        return Carbon::parse($this->dateKey().' '.$this->start_time);
     }
 
     public function getEndsAtAttribute(): Carbon
     {
-        return Carbon::parse($this->dateKey() . ' ' . $this->end_time);
+        return Carbon::parse($this->dateKey().' '.$this->end_time);
     }
 
     public function getTimeRangeAttribute(): string
     {
-        return $this->starts_at->format('g:i A') . ' – ' . $this->ends_at->format('g:i A');
+        return $this->starts_at->format('g:i A').' – '.$this->ends_at->format('g:i A');
     }
 
     public function getModeLabelAttribute(): string

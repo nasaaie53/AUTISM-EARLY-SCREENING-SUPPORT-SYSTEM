@@ -26,7 +26,7 @@ Route::middleware('auth')->prefix('appointments')->group(function () {
     Route::get('/', DashboardController::class)->name('appointments.home');
 
     // ------------------------------------------------------------ Parent
-    Route::middleware(EnsureRole::class . ':parent')
+    Route::middleware(EnsureRole::class.':parent')
         ->prefix('parent')
         ->name('appointments.parent.')
         ->group(function () {
@@ -44,7 +44,7 @@ Route::middleware('auth')->prefix('appointments')->group(function () {
         });
 
     // ------------------------------------------------------------ NGO
-    Route::middleware(EnsureRole::class . ':ngo')
+    Route::middleware(EnsureRole::class.':ngo')
         ->prefix('ngo')
         ->name('appointments.ngo.')
         ->group(function () {

@@ -81,7 +81,7 @@
                             {{ $group->parents_count }}
                         </p>
                         @auth
-                            @if (!auth()->user()->is_admin)
+                            @if (auth()->user()->isParent())
                                 @if (in_array($group->groupID, $joinedGroupIDs))
                                     <span class="badge badge-success">
                                         Joined
