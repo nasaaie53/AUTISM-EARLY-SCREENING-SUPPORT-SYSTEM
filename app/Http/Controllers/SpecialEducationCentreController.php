@@ -16,8 +16,8 @@ class SpecialEducationCentreController extends Controller
             $search = $request->input('search');
 
             $query->where(function ($q) use ($search) {
-                $q->where('centreName', 'like', '%' . $search . '%')
-                    ->orWhere('centreAddress', 'like', '%' . $search . '%');
+                $q->where('centreName', 'like', '%'.$search.'%')
+                    ->orWhere('centreAddress', 'like', '%'.$search.'%');
             });
         }
 
@@ -39,72 +39,72 @@ class SpecialEducationCentreController extends Controller
     }
 
     public function create()
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+    {
+        abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
-    return view('centres.create');
-}
+        return view('centres.create');
+    }
 
-public function store(Request $request)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+    public function store(Request $request)
+    {
+        abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
-    $validated = $request->validate([
-        'centreName' => 'required|string|max:255',
-        'centreAddress' => 'required|string',
-        'contactNumber' => 'required|string|max:20',
-        'emailAddress' => 'required|email|max:255',
-        'centreType' => 'required|in:Public,Private',
-        'services' => 'required|string',
-    ]);
+        $validated = $request->validate([
+            'centreName' => 'required|string|max:255',
+            'centreAddress' => 'required|string',
+            'contactNumber' => 'required|string|max:20',
+            'emailAddress' => 'required|email|max:255',
+            'centreType' => 'required|in:Public,Private',
+            'services' => 'required|string',
+        ]);
 
-    $validated['ngoID'] = auth()->id();
+        $validated['ngoID'] = auth()->id();
 
-    SpecialEducationCentre::create($validated);
+        SpecialEducationCentre::create($validated);
 
-    return redirect()->route('centre.index')
-        ->with('status', 'Special education centre added successfully.');
-}
+        return redirect()->route('centre.index')
+            ->with('status', 'Special education centre added successfully.');
+    }
 
-public function edit($centreID)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+    public function edit($centreID)
+    {
+        abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
-    $centre = SpecialEducationCentre::findOrFail($centreID);
+        $centre = SpecialEducationCentre::findOrFail($centreID);
 
-    return view('centres.edit', compact('centre'));
-}
+        return view('centres.edit', compact('centre'));
+    }
 
-public function update(Request $request, $centreID)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+    public function update(Request $request, $centreID)
+    {
+        abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
-    $centre = SpecialEducationCentre::findOrFail($centreID);
+        $centre = SpecialEducationCentre::findOrFail($centreID);
 
-    $validated = $request->validate([
-        'centreName' => 'required|string|max:255',
-        'centreAddress' => 'required|string',
-        'contactNumber' => 'required|string|max:20',
-        'emailAddress' => 'required|email|max:255',
-        'centreType' => 'required|in:Public,Private',
-        'services' => 'required|string',
-    ]);
+        $validated = $request->validate([
+            'centreName' => 'required|string|max:255',
+            'centreAddress' => 'required|string',
+            'contactNumber' => 'required|string|max:20',
+            'emailAddress' => 'required|email|max:255',
+            'centreType' => 'required|in:Public,Private',
+            'services' => 'required|string',
+        ]);
 
-    $centre->update($validated);
+        $centre->update($validated);
 
-    return redirect()->route('centre.index')
-        ->with('status', 'Special education centre updated successfully.');
-}
+        return redirect()->route('centre.index')
+            ->with('status', 'Special education centre updated successfully.');
+    }
 
-public function destroy($centreID)
-{
-    abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
+    public function destroy($centreID)
+    {
+        abort_unless(auth()->check() && auth()->user()->isNgo(), 403);
 
-    $centre = SpecialEducationCentre::findOrFail($centreID);
+        $centre = SpecialEducationCentre::findOrFail($centreID);
 
-    $centre->delete();
+        $centre->delete();
 
-    return redirect()->route('centre.index')
-        ->with('status', 'Special education centre deleted successfully.');
-}
+        return redirect()->route('centre.index')
+            ->with('status', 'Special education centre deleted successfully.');
+    }
 }
