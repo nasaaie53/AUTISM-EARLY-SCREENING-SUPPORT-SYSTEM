@@ -31,7 +31,7 @@ class AppointmentDemoSeeder extends Seeder
         $ngo1 = $verified(User::updateOrCreate(['email' => 'ngo@technova.test'], [
             'name' => 'Dr. Aisyah Rahman',
             'password' => Hash::make('password'),
-            'role' => 'ngo',
+            'user_role' => 'ngo',
             'phone' => '012-3456789',
             'organization' => 'Excellent Synergy Resources',
             'specialization' => 'Child Development & Autism Screening',
@@ -41,7 +41,7 @@ class AppointmentDemoSeeder extends Seeder
         $ngo2 = $verified(User::updateOrCreate(['email' => 'ngo2@technova.test'], [
             'name' => 'Mr. Daniel Lim',
             'password' => Hash::make('password'),
-            'role' => 'ngo',
+            'user_role' => 'ngo',
             'phone' => '013-9876543',
             'organization' => 'Excellent Synergy Resources',
             'specialization' => 'Speech & Behaviour Therapy',
@@ -51,26 +51,28 @@ class AppointmentDemoSeeder extends Seeder
         $parent1 = $verified(User::updateOrCreate(['email' => 'parent@technova.test'], [
             'name' => 'Nurul Huda',
             'password' => Hash::make('password'),
-            'role' => 'parent',
+            'user_role' => 'parent',
             'phone' => '011-2223344',
         ]));
 
         $parent2 = $verified(User::updateOrCreate(['email' => 'parent2@technova.test'], [
             'name' => 'Kumar Raj',
             'password' => Hash::make('password'),
-            'role' => 'parent',
+            'user_role' => 'parent',
             'phone' => '017-5556677',
         ]));
 
         if ($parent1->children()->count() === 0) {
             $parent1->children()->create([
-                'name' => 'Adam Haikal',
+                'child_code'=> 'CH-DEMO-001',
+                'child_name' => 'Adam Haikal',
                 'date_of_birth' => Carbon::now()->subMonths(26)->toDateString(),
                 'gender' => 'male',
                 'notes' => 'Limited eye contact, not yet combining words.',
             ]);
             $parent1->children()->create([
-                'name' => 'Aina Sofea',
+                'child_code' => 'CH-DEMO-002',
+                'child_name' => 'Aina Sofea',
                 'date_of_birth' => Carbon::now()->subYears(4)->subMonths(2)->toDateString(),
                 'gender' => 'female',
             ]);
@@ -78,7 +80,8 @@ class AppointmentDemoSeeder extends Seeder
 
         if ($parent2->children()->count() === 0) {
             $parent2->children()->create([
-                'name' => 'Arjun Kumar',
+                'child_code' => 'CH-DEMO-003',
+                'child_name' => 'Arjun Kumar',
                 'date_of_birth' => Carbon::now()->subMonths(20)->toDateString(),
                 'gender' => 'male',
             ]);
@@ -116,7 +119,7 @@ class AppointmentDemoSeeder extends Seeder
         // Two sample appointments (only once).
         if (Appointment::count() === 0) {
             $service = app(AppointmentService::class);
-            $adam = $parent1->children()->where('name', 'Adam Haikal')->first();
+            $adam = $parent1->children()->where('child_name', 'Adam Haikal')->first();
 
             $openSlots = AvailabilitySlot::open()->upcoming()->where('ngo_id', $ngo1->id)
                 ->orderBy('slot_date')->orderBy('start_time')->get();
