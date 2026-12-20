@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('reference', 20)->unique();
             $table->foreignId('parent_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('child_id')->constrained('children')->cascadeOnDelete();
+            $table->foreignId('child_id')->constrained('child_profiles')->cascadeOnDelete();
             $table->foreignId('ngo_id')->constrained('users')->cascadeOnDelete();
             // restrict: a slot that has appointment history cannot be deleted
             $table->foreignId('slot_id')->constrained('availability_slots')->restrictOnDelete();
