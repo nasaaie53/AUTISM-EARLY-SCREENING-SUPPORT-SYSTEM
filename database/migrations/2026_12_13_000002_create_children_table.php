@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('children')) {
+            return;
+        }
+
         Schema::create('children', function (Blueprint $table) {
             $table->id();
             $table->foreignId('parent_id')->constrained('users')->cascadeOnDelete();
@@ -21,6 +25,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('children');
+        // children is shared by multiple modules; preserve it on rollback.
     }
 };

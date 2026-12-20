@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BehaviourMonitoringController;
 use App\Http\Controllers\CommunityGroupController;
 use App\Http\Controllers\LabFormController;
 use App\Http\Controllers\LabNoteController;
@@ -24,7 +25,25 @@ Route::get('/', function () {
         : redirect()->route('auth.login');
 })->name('home');
 
-// Guest-Only Auth Routes (Log In, Sign Up, Password Reset)
+// Behaviour Monitoring Module
+Route::middleware('auth')->prefix('behavior-monitoring')->name('behavior.')->group(function () {
+    Route::get('/', [BehaviourMonitoringController::class, 'index'])->name('index');
+
+    Route::get('/daily/create', [BehaviourMonitoringController::class, 'createDaily'])->name('daily.create');
+    Route::post('/daily', [BehaviourMonitoringController::class, 'storeDaily'])->name('daily.store');
+
+    Route::get('/incident/create', [BehaviourMonitoringController::class, 'createIncident'])->name('incident.create');
+    Route::post('/incident', [BehaviourMonitoringController::class, 'storeIncident'])->name('incident.store');
+
+    Route::get('/{behaviourLog}', [BehaviourMonitoringController::class, 'show'])->whereNumber('behaviourLog')->name('show');
+    Route::get('/{behaviourLog}/edit', [BehaviourMonitoringController::class, 'edit'])->whereNumber('behaviourLog')->name('edit');
+    Route::put('/{behaviourLog}', [BehaviourMonitoringController::class, 'update'])->whereNumber('behaviourLog')->name('update');
+    Route::delete('/{behaviourLog}', [BehaviourMonitoringController::class, 'destroy'])->whereNumber('behaviourLog')->name('destroy');
+
+    Route::post('/{behaviourLog}/observations', [BehaviourMonitoringController::class, 'addObservation'])->whereNumber('behaviourLog')->name('observations.store');
+    Route::delete('/{behaviourLog}/observations/{observation}', [BehaviourMonitoringController::class, 'deleteObservation'])->whereNumber('observation')->whereNumber('behaviourLog')->name('observations.destroy');
+});
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'login'])->name('auth.login');
     Route::post('/login', [AuthController::class, 'authenticate'])->middleware('throttle:login')->name('auth.authenticate');
@@ -106,9 +125,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/community-group/{groupID}/messages', [CommunityGroupController::class, 'storeMessage'])->whereNumber('groupID')->name('community.message.store');
     Route::put('/community-group/messages/{messageID}', [CommunityGroupController::class, 'updateMessage'])->whereNumber('messageID')->name('community.message.update');
     Route::delete('/community-group/messages/{messageID}', [CommunityGroupController::class, 'destroyMessage'])->whereNumber('messageID')->name('community.message.destroy');
-
-    // Remaining Placeholder Module (Behavior Monitoring)
-    Route::get('/behavior-monitoring', [ReportingController::class, 'placeholder'])->defaults('module', 'behavior')->name('behavior.index');
 
     // Posts Resource
     Route::get('/posts/{post}/attachment', [PostController::class, 'attachment'])->name('posts.attachment');
