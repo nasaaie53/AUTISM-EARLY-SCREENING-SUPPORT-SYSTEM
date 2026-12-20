@@ -44,6 +44,9 @@ $isChildSearchView = !empty($filters['search']) && $selectedChildDashboard !== n
         <a class="btn btn-outline" href="{{ route('reporting.ngo.csv', request()->query()) }}">
             Extract to CSV
         </a>
+        <a class="btn btn-outline" href="{{ route('reporting.ngo.appointments.index') }}">
+            Appointments
+        </a>
         @endif
     </div>
 </section>
@@ -266,7 +269,7 @@ $isChildSearchView = !empty($filters['search']) && $selectedChildDashboard !== n
     @endforeach
 </section>
 
-
+<x-appt-ngo-summary />
 {{-- Screening Trend & Risk Level Overview --}}
 <section class="charts-grid">
     <article class="card">

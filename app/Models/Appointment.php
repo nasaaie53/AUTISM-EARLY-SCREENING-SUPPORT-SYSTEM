@@ -63,7 +63,7 @@ class Appointment extends Model
 
     public function child(): BelongsTo
     {
-        return $this->belongsTo(ChildProfile::class,'child_id');
+        return $this->belongsTo(Child::class);
     }
 
     public function slot(): BelongsTo
