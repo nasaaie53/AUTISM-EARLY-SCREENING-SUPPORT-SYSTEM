@@ -5,35 +5,70 @@ namespace Database\Seeders;
 use App\Models\AnalyticsReport;
 use App\Models\BehaviorLog;
 use App\Models\Child;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class AutismCareSeeder extends Seeder
 {
     public function run(): void
     {
-        $aiman = Child::create([
-            'name' => 'Aiman Hakim',
-            'age' => 7,
-            'guardian_name' => 'Puan Farah Nadia',
-            'support_level' => 'Level 1',
-            'risk_status' => 'Improving',
-        ]);
+        $farah = User::firstOrCreate(
+            ['email' => 'farah.analytics@technova.test'],
+            [
+                'name' => 'Puan Farah Nadia',
+                'password' => Hash::make('password'),
+                'role' => 'parent',
+                'city' => 'Johor',
+            ]
+        );
 
-        $nurul = Child::create([
-            'name' => 'Nurul Iman',
-            'age' => 6,
-            'guardian_name' => 'Encik Hafizuddin',
-            'support_level' => 'Level 2',
-            'risk_status' => 'Monitor',
-        ]);
+        $hafiz = User::firstOrCreate(
+            ['email' => 'hafiz.analytics@technova.test'],
+            [
+                'name' => 'Encik Hafizuddin',
+                'password' => Hash::make('password'),
+                'role' => 'parent',
+                'city' => 'Sabah',
+            ]
+        );
 
-        $daniel = Child::create([
-            'name' => 'Daniel Tan',
-            'age' => 8,
-            'guardian_name' => 'Mrs. Mei Ling',
-            'support_level' => 'Level 2',
-            'risk_status' => 'High Attention',
-        ]);
+        $meiLing = User::firstOrCreate(
+            ['email' => 'meiling.analytics@technova.test'],
+            [
+                'name' => 'Mrs. Mei Ling',
+                'password' => Hash::make('password'),
+                'role' => 'parent',
+                'city' => 'Selangor & KL',
+            ]
+        );
+
+        $aiman = Child::updateOrCreate(
+            ['parent_id' => $farah->id, 'name' => 'Aiman Hakim'],
+            [
+                'date_of_birth' => '2019-06-15',
+                'gender' => 'male',
+                'notes' => 'Level 1 support. Improving with visual schedules.',
+            ]
+        );
+
+        $nurul = Child::updateOrCreate(
+            ['parent_id' => $hafiz->id, 'name' => 'Nurul Iman'],
+            [
+                'date_of_birth' => '2020-04-20',
+                'gender' => 'female',
+                'notes' => 'Level 2 support. Moderate sensitivity to loud environments.',
+            ]
+        );
+
+        $daniel = Child::updateOrCreate(
+            ['parent_id' => $meiLing->id, 'name' => 'Daniel Tan'],
+            [
+                'date_of_birth' => '2018-09-10',
+                'gender' => 'male',
+                'notes' => 'Level 2 support. High attention needed for afternoon transitions.',
+            ]
+        );
 
         // Analytics Reports
         $reports = [
@@ -85,7 +120,10 @@ class AutismCareSeeder extends Seeder
         ];
 
         foreach ($reports as $report) {
-            AnalyticsReport::create($report);
+            AnalyticsReport::updateOrCreate(
+                ['code' => $report['code']],
+                $report
+            );
         }
 
         // Behavior Logs (6-month trend for charts)
@@ -116,32 +154,35 @@ class AutismCareSeeder extends Seeder
         ];
 
         foreach ($months as $i => $month) {
-            BehaviorLog::create([
-                'child_id' => $aiman->id,
-                'month_label' => $month,
-                'communication_score' => $aimanTrend[$i][0],
-                'social_score' => $aimanTrend[$i][1],
-                'sensory_incidents' => $aimanTrend[$i][2],
-                'dominant_trigger' => $aimanTrend[$i][3],
-            ]);
+            BehaviorLog::updateOrCreate(
+                ['child_id' => $aiman->id, 'month_label' => $month],
+                [
+                    'communication_score' => $aimanTrend[$i][0],
+                    'social_score' => $aimanTrend[$i][1],
+                    'sensory_incidents' => $aimanTrend[$i][2],
+                    'dominant_trigger' => $aimanTrend[$i][3],
+                ]
+            );
 
-            BehaviorLog::create([
-                'child_id' => $nurul->id,
-                'month_label' => $month,
-                'communication_score' => $nurulTrend[$i][0],
-                'social_score' => $nurulTrend[$i][1],
-                'sensory_incidents' => $nurulTrend[$i][2],
-                'dominant_trigger' => $nurulTrend[$i][3],
-            ]);
+            BehaviorLog::updateOrCreate(
+                ['child_id' => $nurul->id, 'month_label' => $month],
+                [
+                    'communication_score' => $nurulTrend[$i][0],
+                    'social_score' => $nurulTrend[$i][1],
+                    'sensory_incidents' => $nurulTrend[$i][2],
+                    'dominant_trigger' => $nurulTrend[$i][3],
+                ]
+            );
 
-            BehaviorLog::create([
-                'child_id' => $daniel->id,
-                'month_label' => $month,
-                'communication_score' => $danielTrend[$i][0],
-                'social_score' => $danielTrend[$i][1],
-                'sensory_incidents' => $danielTrend[$i][2],
-                'dominant_trigger' => $danielTrend[$i][3],
-            ]);
+            BehaviorLog::updateOrCreate(
+                ['child_id' => $daniel->id, 'month_label' => $month],
+                [
+                    'communication_score' => $danielTrend[$i][0],
+                    'social_score' => $danielTrend[$i][1],
+                    'sensory_incidents' => $danielTrend[$i][2],
+                    'dominant_trigger' => $danielTrend[$i][3],
+                ]
+            );
         }
     }
 }

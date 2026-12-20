@@ -44,9 +44,15 @@ $isChildSearchView = !empty($filters['search']) && $selectedChildDashboard !== n
         <a class="btn btn-outline" href="{{ route('reporting.ngo.csv', request()->query()) }}">
             Extract to CSV
         </a>
+        @if (\Illuminate\Support\Facades\Route::has('reporting.ngo.appointments.index'))
         <a class="btn btn-outline" href="{{ route('reporting.ngo.appointments.index') }}">
             Appointments
         </a>
+        @elseif (\Illuminate\Support\Facades\Route::has('ngo.appointments.index'))
+        <a class="btn btn-outline" href="{{ route('ngo.appointments.index') }}">
+            Appointments
+        </a>
+        @endif
         @endif
     </div>
 </section>
@@ -269,7 +275,10 @@ $isChildSearchView = !empty($filters['search']) && $selectedChildDashboard !== n
     @endforeach
 </section>
 
-<x-appt-ngo-summary />
+@if (view()->exists('components.appt-ngo-summary') || class_exists(\App\View\Components\ApptNgoSummary::class))
+    <x-dynamic-component component="appt-ngo-summary" />
+@endif
+
 {{-- Screening Trend & Risk Level Overview --}}
 <section class="charts-grid">
     <article class="card">
