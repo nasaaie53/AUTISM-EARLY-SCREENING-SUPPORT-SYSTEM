@@ -126,6 +126,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/community-group/messages/{messageID}', [CommunityGroupController::class, 'updateMessage'])->whereNumber('messageID')->name('community.message.update');
     Route::delete('/community-group/messages/{messageID}', [CommunityGroupController::class, 'destroyMessage'])->whereNumber('messageID')->name('community.message.destroy');
 
+    Route::post('/community-group/messages/{messageID}/comments', [CommunityGroupController::class, 'storeComment'])->whereNumber('messageID')->name('community.comment.store');
+    Route::put('/community-group/comments/{commentID}', [CommunityGroupController::class, 'updateComment'])->whereNumber('commentID')->name('community.comment.update');
+    Route::delete('/community-group/comments/{commentID}', [CommunityGroupController::class, 'destroyComment'])->whereNumber('commentID')->name('community.comment.destroy');
+
     // Posts Resource
     Route::get('/posts/{post}/attachment', [PostController::class, 'attachment'])->name('posts.attachment');
     Route::resource('posts', PostController::class);
