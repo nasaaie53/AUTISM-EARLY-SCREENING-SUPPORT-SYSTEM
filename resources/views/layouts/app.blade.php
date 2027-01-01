@@ -61,9 +61,12 @@
         </nav>
 
         <div class="auth-actions">
-          @auth
-    {{-- Your existing nav links (Profile Management, Screening, Reporting, etc.) --}}
-@endauth
+            @auth
+                <form method="POST" action="{{ route('auth.logout') }}" style="display: inline;">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary">Log Out</button>
+                </form>
+            @endauth
         </div>
     </div>
 </header>
