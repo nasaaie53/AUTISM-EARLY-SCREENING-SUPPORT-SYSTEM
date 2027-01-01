@@ -47,7 +47,7 @@
                                 </td>
                                 <td>
                                     @if ($booking)
-                                        <a href="{{ route('appointments.ngo.appointments.show', $booking) }}">{{ $booking->child->name }}</a>
+                                        <a href="{{ route('appointments.ngo.appointments.show', $booking) }}">{{ $booking->child->child_name }}</a>
                                         <small class="text-muted">({{ $booking->status }})</small>
                                     @else
                                         <span class="text-muted">—</span>

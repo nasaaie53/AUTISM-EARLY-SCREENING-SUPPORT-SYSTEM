@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Models\AvailabilitySlot;
-use App\Models\Child;
+use App\Models\ChildProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +22,7 @@ class AppointmentService
             $slot = AvailabilitySlot::whereKey($data['slot_id'])->lockForUpdate()->firstOrFail();
             $this->assertBookable($slot);
 
-            $child = Child::where('parent_id', $parent->id)->findOrFail($data['child_id']);
+            $child = ChildProfile::where('user_id', $parent->id)->findOrFail($data['child_id']);
 
             $alreadyThatDay = Appointment::active()
                 ->where('child_id', $child->id)
@@ -31,7 +31,7 @@ class AppointmentService
 
             if ($alreadyThatDay) {
                 throw ValidationException::withMessages([
-                    'child_id' => "{$child->name} already has an appointment booked on that day.",
+                    'child_id' => "{$child->child_name} already has an appointment booked on that day.",
                 ]);
             }
 

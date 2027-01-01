@@ -46,4 +46,44 @@ class ChildProfile extends Model
     {
         return $this->hasMany(Screening::class);
     }
+
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'child_id');
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        return collect(explode(' ', trim((string) $this->child_name)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+    }
+
+    /** e.g. "2 yrs 4 mo" – months matter for early screening. */
+    public function getAgeLabelAttribute(): string
+    {
+        if (! $this->date_of_birth) {
+            return 'Age unavailable';
+        }
+
+        $diff = $this->date_of_birth->diff(now());
+
+        $parts = [];
+
+        if ($diff->y > 0) {
+            $parts[] = $diff->y.' yr'.($diff->y > 1 ? 's' : '');
+        }
+
+        if ($diff->m > 0) {
+            $parts[] = $diff->m.' mo';
+        }
+
+        if (empty($parts)) {
+            $parts[] = 'Under 1 mo';
+        }
+
+        return implode(' ', $parts);
+    }
 }

@@ -40,13 +40,13 @@
 
                 <div class="col-md-6">
                     <h6 class="text-muted text-uppercase small">Child</h6>
-                    <p class="mb-0 fw-semibold">{{ $appointment->child->name }}</p>
+                    <p class="mb-0 fw-semibold">{{ $appointment->child->child_name }}</p>
                     <small class="text-muted">
                         {{ $appointment->child->age_label }} &middot; {{ ucfirst($appointment->child->gender) }}
                         &middot; born {{ $appointment->child->date_of_birth->format('d M Y') }}
                     </small>
-                    @if ($appointment->child->notes)
-                        <p class="small mt-2 mb-0"><strong>Notes from parent:</strong> {{ $appointment->child->notes }}</p>
+                    @if ($appointment->child->developmental_notes)
+                        <p class="small mt-2 mb-0"><strong>Notes from parent:</strong> {{ $appointment->child->developmental_notes }}</p>
                     @endif
                 </div>
 

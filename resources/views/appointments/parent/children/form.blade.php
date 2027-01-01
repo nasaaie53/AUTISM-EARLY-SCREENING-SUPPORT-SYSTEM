@@ -19,10 +19,10 @@
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label for="name" class="form-label">Child's name</label>
-                        <input type="text" id="name" name="name" value="{{ old('name', $child?->name) }}"
-                               class="form-control @error('name') is-invalid @enderror" required>
-                        @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <label for="child_name" class="form-label">Child's name</label>
+                        <input type="text" id="child_name" name="child_name" value="{{ old('child_name', $child?->child_name) }}"
+                               class="form-control @error('child_name') is-invalid @enderror" required>
+                        @error('child_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="col-md-3">
@@ -45,11 +45,11 @@
                     </div>
 
                     <div class="col-12">
-                        <label for="notes" class="form-label">Notes / concerns <small class="text-muted">(optional)</small></label>
-                        <textarea id="notes" name="notes" rows="3"
-                                  class="form-control @error('notes') is-invalid @enderror"
-                                  placeholder="Anything the NGO team should know before meeting your child">{{ old('notes', $child?->notes) }}</textarea>
-                        @error('notes') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <label for="developmental_notes" class="form-label">Notes / concerns <small class="text-muted">(optional)</small></label>
+                        <textarea id="developmental_notes" name="developmental_notes" rows="3"
+                                  class="form-control @error('developmental_notes') is-invalid @enderror"
+                                  placeholder="Anything the NGO team should know before meeting your child">{{ old('developmental_notes', $child?->developmental_notes) }}</textarea>
+                        @error('developmental_notes') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                 </div>
 

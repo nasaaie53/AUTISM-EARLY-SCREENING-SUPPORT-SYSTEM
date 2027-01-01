@@ -51,7 +51,7 @@
                                 <option value="">Select your child…</option>
                                 @foreach ($children as $child)
                                     <option value="{{ $child->id }}" @selected((string) old('child_id') === (string) $child->id)>
-                                        {{ $child->name }} ({{ $child->age_label }})
+                                        {{ $child->child_name }} ({{ $child->age_label }})
                                     </option>
                                 @endforeach
                             </select>

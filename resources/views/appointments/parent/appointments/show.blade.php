@@ -41,7 +41,7 @@
 
                 <div class="col-md-6">
                     <h6 class="text-muted text-uppercase small">Child</h6>
-                    <p class="mb-0 fw-semibold">{{ $appointment->child->name }}</p>
+                    <p class="mb-0 fw-semibold">{{ $appointment->child->child_name }}</p>
                     <small class="text-muted">{{ $appointment->child->age_label }} &middot; {{ ucfirst($appointment->child->gender) }}</small>
                 </div>
 

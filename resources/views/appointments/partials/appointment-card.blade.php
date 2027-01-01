@@ -20,7 +20,7 @@
                     {{ $appointment->ngo->name }}
                     <small class="text-muted fw-normal">· {{ $appointment->ngo->organization }}</small>
                 @else
-                    {{ $appointment->child->name }}
+                    {{ $appointment->child->child_name }}
                     <small class="text-muted fw-normal">· parent: {{ $appointment->parent->name }}</small>
                 @endif
             </h6>
@@ -32,7 +32,7 @@
             <span><i class="fa-solid fa-clipboard-list"></i>{{ $appointment->type_label }}</span>
             <span><i class="fa-solid {{ $slot->mode === 'online' ? 'fa-video' : 'fa-location-dot' }}"></i>{{ $slot->mode_label }}</span>
             @if ($viewer === 'parent')
-                <span><i class="fa-solid fa-child"></i>{{ $appointment->child->name }}</span>
+                <span><i class="fa-solid fa-child"></i>{{ $appointment->child->child_name }}</span>
             @endif
             <span><i class="fa-solid fa-hashtag"></i>{{ $appointment->reference }}</span>
         </div>

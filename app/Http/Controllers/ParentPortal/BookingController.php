@@ -50,7 +50,7 @@ class BookingController extends Controller
                 ->with('error', 'That time slot is no longer available. Please choose another one.');
         }
 
-        $children = $request->user()->children()->orderBy('name')->get();
+        $children = $request->user()->children()->orderBy('child_name')->get();
 
         if ($children->isEmpty()) {
             return redirect()->route('appointments.parent.children.create')
@@ -68,7 +68,7 @@ class BookingController extends Controller
             'slot_id' => ['required', 'integer', 'exists:availability_slots,id'],
             'child_id' => [
                 'required',
-                Rule::exists('children', 'id')->where('parent_id', $request->user()->id),
+                Rule::exists('child_profiles', 'id')->where('user_id', $request->user()->id),
             ],
             'type' => ['required', Rule::in(array_keys(Appointment::TYPES))],
             'reason' => ['nullable', 'string', 'max:1000'],
