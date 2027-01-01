@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GroupMessage extends Model
 {
@@ -15,8 +16,14 @@ class GroupMessage extends Model
         'parentID',
         'groupID',
         'messageContent',
+        'postTitle',
         'messageDateTime',
     ];
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(GroupComment::class, 'messageID', 'messageID');
+    }
 
     public function parent(): BelongsTo
     {

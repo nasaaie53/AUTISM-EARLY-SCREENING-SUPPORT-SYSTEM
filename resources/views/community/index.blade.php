@@ -89,7 +89,7 @@
                                     <div class="crud-actions" style="margin-top: 12px;">
                                         <a href="{{ route('community.show', $group->groupID) }}"
                                            class="btn btn-primary">
-                                            Chat Now
+                                            Open Forum
                                         </a>
                                         <form action="{{ route('community.leave', $group->groupID) }}"
                                               method="POST"

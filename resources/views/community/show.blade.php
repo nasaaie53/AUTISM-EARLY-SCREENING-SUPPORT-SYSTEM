@@ -1,236 +1,155 @@
 @extends('layouts.app')
-@section('title', $group->groupName)
+@section('title', $group->groupName . ' Forum')
 @push('styles')
 <style>
-    .community-chat {
-        padding: 0;
-        overflow: hidden;
-    }
-    .chat-header {
-        padding: 20px;
-        background: #eef6ff;
-        border-bottom: 1px solid #dbeafe;
-    }
-    .chat-header h2 {
-        color: #012047;
-        margin: 0 0 8px;
-    }
-    .chat-messages {
-        min-height: 350px;
-        max-height: 500px;
-        overflow-y: auto;
-        padding: 24px;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-        background: #ffffff;
-    }
-    .chat-row {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .chat-row.own-message {
-        align-items: flex-end;
-    }
-    .chat-bubble {
-        max-width: 75%;
-        padding: 12px 16px;
-        border-radius: 16px 16px 16px 4px;
-        background: #eef2f7;
-        color: #012047;
-        overflow-wrap: anywhere;
-    }
-    .own-message .chat-bubble {
-        background: #0e82fd;
-        color: #ffffff;
-        border-radius: 16px 16px 4px 16px;
-    }
-    .chat-name {
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 6px;
-    }
-    .chat-text {
-        margin: 0;
-        white-space: pre-wrap;
-    }
-    .chat-time {
-        display: block;
-        text-align: right;
-        font-size: 11px;
-        opacity: 0.8;
-        margin-top: 8px;
-    }
-    .chat-actions {
-        display: flex;
-        gap: 8px;
-        margin-top: 6px;
-    }
-    .chat-input-area {
-        padding: 20px;
-        border-top: 1px solid #e2e8f0;
-        background: #ffffff;
-    }
-    .chat-input-form {
-        display: flex;
-        align-items: flex-end;
-        gap: 12px;
-    }
-    .chat-input-form textarea {
-        flex: 1;
-        min-width: 0;
-        padding: 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 12px;
-        font: inherit;
-        resize: vertical;
-    }
-    .chat-edit-form {
-        width: 75%;
-        margin-top: 10px;
-    }
-    .chat-empty {
-        text-align: center;
-        color: #64748b;
-        margin: auto;
-    }
-    @media (max-width: 600px) {
-        .chat-bubble,
-        .chat-edit-form {
-            max-width: 90%;
-            width: auto;
-        }
-        .chat-input-form {
-            flex-wrap: wrap;
-        }
-    }
+    .forum-feed { max-width: 900px; margin: 0 auto; display: grid; gap: 20px; }
+    .forum-post { display: grid; gap: 16px; scroll-margin-top: 24px; }
+    .forum-feed .card { min-width: 0; }
+    .forum-meta { color: #64748b; font-size: 13px; margin: 4px 0; }
+    .forum-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; line-height: 1.65; }
+    .forum-title { margin: 0; color: #012047; overflow-wrap: anywhere; }
+    .forum-author { display: flex; align-items: center; gap: 10px; }
+    .forum-avatar { width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: #e3efff; color: #1551a0; font-weight: 700; }
+    .forum-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; }
+    .forum-comments { border-top: 1px solid #e2e8f0; padding-top: 16px; display: grid; gap: 12px; }
+    .forum-comment { padding: 12px 16px; background: #f5f8fc; border-radius: 12px; }
+    .forum-comment .forum-actions { margin-top: 8px; }
+    .forum-actions details { max-width: 100%; }
+    .forum-actions details[open] { flex-basis: 100%; }
+    .forum-actions summary { cursor: pointer; list-style: none; width: fit-content; }
+    .forum-actions summary::-webkit-details-marker { display: none; }
+    .forum-actions details form { margin-top: 10px; }
+    .forum-feed textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+    .forum-comment-form { display: grid; gap: 8px; }
+    .forum-comment-form button { justify-self: end; }
 </style>
 @endpush
 @section('content')
     <section class="hero-banner hero-parent">
         <div>
-            <span class="hero-tag">Community Group</span>
+            <span class="hero-tag">Community Forum</span>
             <h1>{{ $group->groupName }}</h1>
             <p>{{ $group->groupDescription }}</p>
         </div>
         <div class="hero-actions">
-            <a href="{{ route('community.index') }}"
-               class="btn btn-outline">
-                Back to Groups
-            </a>
+            <a href="{{ route('community.index') }}" class="btn btn-outline">Back to Groups</a>
         </div>
     </section>
-    <section class="section-block">
-        <div class="card community-chat">
-            <div class="chat-header">
-                <h2>{{ $group->groupName }}</h2>
-                <span class="badge badge-info">
-                    {{ $group->category }}
-                </span>
-                <span class="badge badge-success">
-                    Joined
-                </span>
-                <p>
-                    {{ $group->parents()->count() }} member(s)
-                </p>
+
+    <section class="section-block forum-feed">
+        <div class="card">
+            <div class="section-heading">
+                <h2>Create a post</h2>
+                <p>{{ $group->category }} · {{ $group->parents()->count() }} member(s)</p>
             </div>
-            <div class="chat-messages" id="chatMessages">
-                @forelse ($messages as $message)
-                    <div class="chat-row {{ $message->parentID == auth()->id() ? 'own-message' : '' }}">
-                        <div class="chat-bubble">
-                            <div class="chat-name">
-                                @if ($message->parentID == auth()->id())
-                                    You
-                                @else
-                                    {{ $message->parent->name }}
-                                @endif
-                            </div>
-                            <p class="chat-text">{{ $message->messageContent }}</p>
-                            <span class="chat-time">
-                                {{ \Carbon\Carbon::parse($message->messageDateTime)->format('d M Y, h:i A') }}
-                            </span>
-                        </div>
-                        @if ($message->parentID == auth()->id())
-                            <div class="chat-actions">
-                                <button type="button"
-                                        class="btn btn-mini btn-mini-edit"
-                                        onclick="document.getElementById('edit-message-{{ $message->messageID }}').hidden = false;">
-                                    Edit
-                                </button>
-                                <form action="{{ route('community.message.destroy', $message->messageID) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Are you sure you want to delete this message?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="btn btn-mini btn-mini-delete">
-                                        Delete
-                                    </button>
-                                </form>
-                            </div>
-                            <div id="edit-message-{{ $message->messageID }}"
-                                 class="chat-edit-form"
-                                 hidden>
-                                <form action="{{ route('community.message.update', $message->messageID) }}"
-                                      method="POST"
-                                      class="crud-form">
-                                    @csrf
-                                    @method('PUT')
-                                    <div class="field">
-                                        <label>Edit Message</label>
-                                        <textarea name="messageContent"
-                                                  rows="3"
-                                                  maxlength="2000"
-                                                  required>{{ $message->messageContent }}</textarea>
-                                    </div>
-                                    <div class="crud-actions">
-                                        <button type="submit"
-                                                class="btn btn-primary">
-                                            Save
-                                        </button>
-                                        <button type="button"
-                                                class="btn btn-outline"
-                                                onclick="document.getElementById('edit-message-{{ $message->messageID }}').hidden = true;">
-                                            Cancel
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        @endif
-                    </div>
-                @empty
-                    <div class="chat-empty">
-                        <h3>No Messages Yet</h3>
-                        <p>Be the first to start a conversation.</p>
-                    </div>
-                @endforelse
-            </div>
-            <div class="chat-input-area">
-                <form action="{{ route('community.message.store', $group->groupID) }}"
-                      method="POST"
-                      class="chat-input-form">
-                    @csrf
-                    <textarea name="messageContent"
-                              rows="2"
-                              maxlength="2000"
-                              aria-label="Your message"
-                              placeholder="Type your message..."
-                              required>{{ old('messageContent') }}</textarea>
-                    <button type="submit"
-                            class="btn btn-primary">
-                        Send
-                    </button>
-                </form>
-            </div>
+            <form action="{{ route('community.message.store', $group->groupID) }}" method="POST" class="crud-form">
+                @csrf
+                <div class="field">
+                    <label for="postTitle">Title</label>
+                    <input id="postTitle" name="postTitle" type="text" maxlength="150" placeholder="Give your discussion a title" required>
+                </div>
+                <div class="field">
+                    <label for="messageContent">Post</label>
+                    <textarea id="messageContent" name="messageContent" rows="4" maxlength="2000" required placeholder="Share your experience or ask a question..."></textarea>
+                </div>
+                <div class="crud-actions">
+                    <button type="submit" class="btn btn-primary">Publish Post</button>
+                </div>
+            </form>
         </div>
+
+        <div class="section-heading">
+            <h2>Group Discussions</h2>
+            <p>{{ $posts->count() }} post(s) · Newest first</p>
+        </div>
+
+        @forelse ($posts as $post)
+            <article class="card forum-post" id="post-{{ $post->messageID }}">
+                <div class="forum-author">
+                    <div class="forum-avatar" aria-hidden="true">{{ strtoupper(substr($post->parent->name ?? 'P', 0, 1)) }}</div>
+                    <div>
+                        <strong>{{ $post->parent->name ?? 'Former member' }}{{ $post->parentID == auth()->id() ? ' (You)' : '' }}</strong>
+                        <p class="forum-meta">{{ \Carbon\Carbon::parse($post->messageDateTime)->format('d M Y, h:i A') }}</p>
+                    </div>
+                </div>
+                <h2 class="forum-title">{{ $post->postTitle ?? 'Discussion' }}</h2>
+                <p class="forum-text">{{ $post->messageContent }}</p>
+
+                @if ($post->parentID == auth()->id())
+                    <div class="forum-actions">
+                        <details>
+                            <summary class="btn btn-mini btn-mini-edit">Edit Post</summary>
+                            <form action="{{ route('community.message.update', $post->messageID) }}" method="POST" class="crud-form">
+                                @csrf
+                                @method('PUT')
+                                <div class="field">
+                                    <label for="edit-title-{{ $post->messageID }}">Title</label>
+                                    <input id="edit-title-{{ $post->messageID }}" type="text" name="postTitle" value="{{ $post->postTitle ?? 'Discussion' }}" maxlength="150" required>
+                                </div>
+                                <div class="field">
+                                    <label for="edit-post-{{ $post->messageID }}">Post</label>
+                                    <textarea id="edit-post-{{ $post->messageID }}" name="messageContent" rows="3" maxlength="2000" required>{{ $post->messageContent }}</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </form>
+                        </details>
+                        <form action="{{ route('community.message.destroy', $post->messageID) }}" method="POST"
+                              onsubmit="return confirm('Delete this post and all its comments?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-mini btn-mini-delete">Delete Post</button>
+                        </form>
+                    </div>
+                @endif
+
+                <div class="forum-comments">
+                    <strong>{{ $post->comments->count() }} Comment(s)</strong>
+                    @forelse ($post->comments as $comment)
+                        <div class="forum-comment">
+                            <strong>{{ $comment->parent->name ?? 'Former member' }}{{ $comment->parentID == auth()->id() ? ' (You)' : '' }}</strong>
+                            <p class="forum-meta">{{ $comment->created_at->format('d M Y, h:i A') }}</p>
+                            <p class="forum-text">{{ $comment->commentContent }}</p>
+                            @if ($comment->parentID == auth()->id())
+                                <div class="forum-actions">
+                                    <details>
+                                        <summary class="btn btn-mini btn-mini-edit">Edit</summary>
+                                        <form action="{{ route('community.comment.update', $comment->commentID) }}" method="POST" class="crud-form">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="field">
+                                                <label for="edit-comment-{{ $comment->commentID }}">Edit Comment</label>
+                                                <textarea id="edit-comment-{{ $comment->commentID }}" name="commentContent" rows="2" maxlength="1000" required>{{ $comment->commentContent }}</textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">Save</button>
+                                        </form>
+                                    </details>
+                                    <form action="{{ route('community.comment.destroy', $comment->commentID) }}" method="POST"
+                                          onsubmit="return confirm('Delete this comment?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-mini btn-mini-delete">Delete</button>
+                                    </form>
+                                </div>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="forum-meta">No comments yet.</p>
+                    @endforelse
+                    <form action="{{ route('community.comment.store', $post->messageID) }}" method="POST" class="forum-comment-form crud-form">
+                        @csrf
+                        <div class="field">
+                            <label for="comment-{{ $post->messageID }}">Write a comment</label>
+                            <textarea id="comment-{{ $post->messageID }}" name="commentContent" rows="2" maxlength="1000" placeholder="Add to the discussion..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                    </form>
+                </div>
+            </article>
+        @empty
+            <div class="empty-module">
+                <h2>No Posts Yet</h2>
+                <p>Start the first discussion in this group.</p>
+            </div>
+        @endforelse
     </section>
 @endsection
-@push('scripts')
-<script>
-    const chatMessages = document.getElementById('chatMessages');
-    if (chatMessages) {
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-</script>
-@endpush
