@@ -7,7 +7,7 @@
     <div>
         <span class="hero-tag">AutismCare Portal · Account Access</span>
         <h1>Sign In to Your Account</h1>
-        <p>Log in as a <strong>Parent / Caregiver</strong> or <strong>NGO Organization</strong> to manage profiles, screenings, and support resources.</p>
+        <p>Log in as a <strong>Parent / Caregiver</strong>, <strong>NGO Organization</strong>, or <strong>Healthcare Admin</strong> to manage profiles, screenings, and support resources.</p>
     </div>
     <div class="hero-actions">
         <a href="{{ route('auth.register') }}" class="btn btn-primary">Create New Account</a>
@@ -18,9 +18,9 @@
     <div class="card-head">
         <div>
             <h2>Member Log In</h2>
-            <p>For registered Parents and NGO partners (children do not require login accounts).</p>
+            <p>For registered Parents, NGO partners, and Healthcare Admins (children do not require login accounts).</p>
         </div>
-        <span class="badge badge-info">Parent / NGO</span>
+        <span class="badge badge-info">Parent / NGO / Healthcare Admin</span>
     </div>
 
     <form action="{{ route('auth.authenticate') }}" method="POST" class="crud-form">
@@ -50,7 +50,7 @@
     </form>
 
     <p style="margin-top:1rem; text-align:center; font-size:0.88rem; color:var(--muted);">
-        Don’t have an account yet? <a href="{{ route('auth.register') }}" style="color:var(--primary); font-weight:700;">Register as Parent or NGO</a>
+        Don’t have an account yet? <a href="{{ route('auth.register') }}" style="color:var(--primary); font-weight:700;">Register as Parent, NGO, or Healthcare Admin</a>
     </p>
 </section>
 @endsection

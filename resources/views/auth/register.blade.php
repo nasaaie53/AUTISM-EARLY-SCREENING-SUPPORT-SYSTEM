@@ -7,7 +7,7 @@
     <div>
         <span class="hero-tag">AutismCare Portal · Registration</span>
         <h1>Create Your Account</h1>
-        <p>Register as a <strong>Parent / Caregiver</strong> to manage your child’s profile and screenings, or as an <strong>NGO Organization</strong> to publish special education and community support.</p>
+        <p>Register as a <strong>Parent / Caregiver</strong> to manage your child’s profile and screenings, an <strong>NGO Organization</strong> to publish special education and community support, or a <strong>Healthcare Admin</strong> to manage clinic profiles and appointments.</p>
     </div>
     <div class="hero-actions">
         <a href="{{ route('auth.login') }}" class="btn btn-outline">Already Registered? Log In</a>
@@ -20,7 +20,7 @@
             <h2>Account Registration</h2>
             <p>Select your role below to enter your personal or organization information.</p>
         </div>
-        <span class="badge badge-info">Parent / NGO</span>
+        <span class="badge badge-info">Parent / NGO / Healthcare Admin</span>
     </div>
 
     @php
@@ -35,6 +35,7 @@
             <select id="user_role" name="user_role" required onchange="toggleRoleFields()">
                 <option value="parent" @selected($selectedRole === 'parent')>Parent / Caregiver</option>
                 <option value="ngo" @selected($selectedRole === 'ngo')>NGO / Support Organization</option>
+                <option value="healthcare_admin" @selected($selectedRole === 'healthcare_admin')>Healthcare Admin</option>
             </select>
         </div>
 
@@ -99,6 +100,21 @@
             </div>
         </div>
 
+        {{-- Healthcare Admin-Only Fields --}}
+        <div id="healthcare_admin_fields" style="display:none; flex-direction:column; gap:0.9rem;">
+            <div class="crud-row-2">
+                <div class="field">
+                    <label for="organization">Clinic / Hospital / Center Name</label>
+                    <input id="organization" type="text" name="organization" value="{{ old('organization') }}" placeholder="e.g. Hospital Sultanah Aminah">
+                </div>
+
+                <div class="field">
+                    <label for="registration_no_hc">Staff / Registration No. (Optional)</label>
+                    <input id="registration_no_hc" type="text" name="registration_no" value="{{ old('registration_no') }}" placeholder="e.g. HC-2026-001">
+                </div>
+            </div>
+        </div>
+
         <div class="crud-row-2">
             <div class="field">
                 <label for="password">Password (Min. 8 Characters)</label>
@@ -123,21 +139,34 @@
 
 <script>
     function toggleRoleFields() {
-        const role = document.getElementById('user_role').value;
-        const parentBox = document.getElementById('parent_fields');
-        const ngoBox = document.getElementById('ngo_fields');
-        const nameLabel = document.getElementById('name_label');
+    const role = document.getElementById('user_role').value;
+    const parentBox = document.getElementById('parent_fields');
+    const ngoBox = document.getElementById('ngo_fields');
+    const hcBox = document.getElementById('healthcare_admin_fields');
+    const nameLabel = document.getElementById('name_label');
 
-        if (role === 'ngo') {
-            parentBox.style.display = 'none';
-            ngoBox.style.display = 'flex';
-            nameLabel.textContent = 'Representative / PIC Full Name';
-        } else {
-            parentBox.style.display = 'block';
-            ngoBox.style.display = 'none';
-            nameLabel.textContent = 'Parent / Caregiver Full Name';
-        }
+    parentBox.style.display = 'none';
+    ngoBox.style.display = 'none';
+    hcBox.style.display = 'none';
+
+    // Disable inputs in hidden sections so they don't overwrite visible fields
+    parentBox.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+    ngoBox.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+    hcBox.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+
+    if (role === 'ngo') {
+        ngoBox.style.display = 'flex';
+        ngoBox.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false);
+        nameLabel.textContent = 'Representative / PIC Full Name';
+    } else if (role === 'healthcare_admin') {
+        hcBox.style.display = 'flex';
+        hcBox.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false);
+        nameLabel.textContent = 'Healthcare Admin Full Name';
+    } else {
+        parentBox.style.display = 'block';
+        parentBox.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false);
+        nameLabel.textContent = 'Parent / Caregiver Full Name';
     }
-    document.addEventListener('DOMContentLoaded', toggleRoleFields);
+}
 </script>
 @endsection
