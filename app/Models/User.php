@@ -103,27 +103,26 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     public function isParent(): bool
-    {
-        return ($this->user_role ?? 'parent') === 'parent';
-    }
+{
+    return ($this->user_role ?? $this->role ?? 'parent') === 'parent';
+}
 
-    public function isNgo(): bool
-    {
-        return $this->user_role === 'ngo';
-    }
+public function isNgo(): bool
+{
+    return ($this->user_role ?? $this->role) === 'ngo';
+}
 
-    public function getRoleLabelAttribute(): string
-    {
-        return $this->isNgo() ? 'NGO Organization' : 'Parent / Caregiver';
-    }
+public function isHealthcareAdmin(): bool
+{
+    return ($this->user_role ?? $this->role) === 'healthcare_admin';
+}
 
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_admin' => 'boolean',
-            'bppoku_reg_date' => 'date',
-        ];
-    }
+public function getRoleLabelAttribute(): string
+{
+    return match ($this->user_role ?? $this->role ?? 'parent') {
+        'ngo' => 'NGO Organization',
+        'healthcare_admin' => 'Healthcare Admin',
+        default => 'Parent / Caregiver',
+    };
+}
 }

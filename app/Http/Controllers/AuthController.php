@@ -39,8 +39,18 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('profile.index'))
-            ->with('status', 'Welcome back, '.Auth::user()->name.'!');
+        $user = Auth::user();
+        $role = $user->user_role ?? $user->role ?? 'parent';
+
+        // Automatic role-based redirection
+        $redirectRoute = match ($role) {
+            'ngo' => route('profile.index'),
+            'healthcare_admin' => route('profile.index'),
+            default => route('profile.index'),
+        };
+
+        return redirect()->intended($redirectRoute)
+            ->with('status', 'Welcome back, '.$user->name.'!');
     }
 
     public function register()
@@ -51,7 +61,7 @@ class AuthController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'user_role' => ['required', Rule::in(['parent', 'ngo'])],
+            'user_role' => ['required', Rule::in(['parent', 'ngo', 'healthcare_admin'])],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:30'],
@@ -66,20 +76,35 @@ class AuthController extends Controller
             'registration_no' => ['required_if:user_role,ngo', 'nullable', 'string', 'max:60'],
             'address' => ['required_if:user_role,ngo', 'nullable', 'string', 'max:255'],
             'services_description' => ['nullable', 'string', 'max:2000'],
+
+            // Healthcare Admin-specific fields
+            'organization' => ['required_if:user_role,healthcare_admin', 'nullable', 'string', 'max:150'],
         ], [
             'relationship.required_if' => 'Please select your relationship to the child.',
             'ngo_name.required_if' => 'Please enter your NGO / organization name.',
             'registration_no.required_if' => 'Please enter your NGO registration number (e.g., ROS / SSM).',
             'address.required_if' => 'Please enter your NGO street address.',
+            'organization.required_if' => 'Please enter your Clinic / Hospital / Center name.',
         ]);
+
+        // Keep both `role` and `user_role` synced in MySQL
+        $data['role'] = $data['user_role'];
 
         if ($data['user_role'] === 'parent') {
             $data['ngo_name'] = null;
             $data['registration_no'] = null;
             $data['address'] = null;
             $data['services_description'] = null;
-        } else {
+            $data['organization'] = null;
+        } elseif ($data['user_role'] === 'ngo') {
             $data['relationship'] = null;
+            $data['organization'] = null;
+        } else {
+            // healthcare_admin
+            $data['relationship'] = null;
+            $data['ngo_name'] = null;
+            $data['address'] = null;
+            $data['services_description'] = null;
         }
 
         $user = User::create($data);
